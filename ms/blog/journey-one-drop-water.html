@@ -106,24 +106,55 @@ href="/styles.css">
     border-radius: 12px;
 }
 
-.tts-controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin: 20px 0 30px;
+.read-aloud-panel {
+    max-width: 920px;
+    margin: 26px auto;
+    padding: 20px;
+    border: 1px solid #dce9e1;
+    border-radius: 16px;
+    background: #f3f8f5;
+    text-align: center;
 }
 
-.tts-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 18px;
+.read-aloud-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.read-aloud-actions button {
+    min-width: 145px;
+    min-height: 46px;
+    border: 0;
+    border-radius: 25px;
+    padding: 11px 22px;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
 }
 
-.tts-btn:hover {
-    opacity: 0.85;
+#readPauseButton {
+    color: white;
+    background: #34765e;
+}
+
+#stopReadingButton {
+    color: #365747;
+    background: #e0ebe4;
+}
+
+.read-aloud-actions button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+#readAloudStatus {
+    display: block;
+    min-height: 24px;
+    margin-top: 12px;
+    color: #526c5e;
+    font-size: .9rem;
 }
 
 .water-cycle {
@@ -262,31 +293,22 @@ Setitis air mungkin kelihatan tidak penting, tetapi berjuta-juta titisan air ber
      READ ALOUD
 ========================================================= -->
 
-<div class="tts-controls">
+<div class="read-aloud-panel">
 
-<button
-type="button"
-class="tts-btn play"
-onclick="togglePlay()"
-aria-label="Mula atau sambung bacaan">
-🔊
-</button>
+    <p>Dengarkan perjalanan setitis air.</p>
 
-<button
-type="button"
-class="tts-btn pause"
-onclick="pauseReading()"
-aria-label="Jeda bacaan">
-⏸
-</button>
+    <div class="read-aloud-actions">
+        <button type="button" id="readPauseButton">
+            ▶ Baca Kuat
+        </button>
+        <button type="button" id="stopReadingButton" disabled>
+            ⏹ Henti
+        </button>
+    </div>
 
-<button
-type="button"
-class="tts-btn stop"
-onclick="stopReading()"
-aria-label="Hentikan bacaan">
-⏹
-</button>
+    <span id="readAloudStatus" role="status" aria-live="polite">
+        Sedia untuk dibaca.
+    </span>
 
 </div>
 
@@ -699,141 +721,164 @@ Kembali ke Jurnal Yangocean →
 ========================================================= -->
 
 <script>
+(function () {
+    const readButton = document.getElementById("readPauseButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readAloudStatus");
+    const speech = window.speechSynthesis;
 
-let speech = window.speechSynthesis;
-let utterance = null;
+    let chunks = [];
+    let currentChunk = 0;
+    let isReading = false;
+    let isPaused = false;
+    let runId = 0;
 
-
-/*
----------------------------------------------------------
-Kumpulkan keseluruhan kandungan artikel.
-
-Skrip membaca semua elemen H1, H2, H3 dan P
-di dalam #content-to-read.
-
-Navigasi, butang dan footer tidak dibaca.
----------------------------------------------------------
-*/
-
-function getReadableText() {
-
-    const content =
-        document.getElementById("content-to-read");
-
-    if (!content) {
-        return "";
+    function updateStatus(message) {
+        status.textContent = message;
     }
 
-    const elements =
-        content.querySelectorAll("h1, h2, h3, p");
+    function updateButtons() {
+        readButton.textContent = isPaused
+            ? "▶ Sambung"
+            : isReading
+                ? "⏸ Jeda"
+                : "▶ Baca Kuat";
 
-    return Array.from(elements)
-
-        .map(function(element) {
-
-            return element.innerText.trim();
-
-        })
-
-        .filter(function(text) {
-
-            return text.length > 0;
-
-        })
-
-        .join(". ");
-
-}
-
-
-/*
----------------------------------------------------------
-MAIN / SAMBUNG BACAAN
----------------------------------------------------------
-*/
-
-function togglePlay() {
-
-    if (!("speechSynthesis" in window)) {
-
-        alert(
-            "Maaf, pelayar anda tidak menyokong fungsi bacaan suara."
-        );
-
-        return;
+        stopButton.disabled = !isReading;
     }
 
-    if (speech.paused) {
+    function prepareText() {
+        const article = document.getElementById("content-to-read");
+        if (!article) return false;
 
-        speech.resume();
+        const copy = article.cloneNode(true);
+        copy.querySelectorAll(
+            ".read-aloud-panel, .tts-controls, script, style"
+        ).forEach(function (element) {
+            element.remove();
+        });
 
-        return;
+        const text = (copy.innerText || copy.textContent || "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+        chunks = [];
+
+        sentences.forEach(function (sentence) {
+            sentence = sentence.trim();
+
+            while (sentence.length > 200) {
+                let splitAt = sentence.lastIndexOf(" ", 200);
+                if (splitAt < 80) splitAt = 200;
+
+                chunks.push(sentence.slice(0, splitAt).trim());
+                sentence = sentence.slice(splitAt).trim();
+            }
+
+            if (sentence) chunks.push(sentence);
+        });
+
+        currentChunk = 0;
+        return chunks.length > 0;
     }
 
-    if (speech.speaking) {
+    function speakNext(id) {
+        if (id !== runId || !isReading || isPaused) return;
 
-        return;
+        if (currentChunk >= chunks.length) {
+            isReading = false;
+            isPaused = false;
+            updateButtons();
+            updateStatus("Bacaan selesai. Terima kasih kerana mendengar.");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(chunks[currentChunk]);
+        utterance.lang = "ms-MY";
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        utterance.onend = function () {
+            if (id !== runId || !isReading || isPaused) return;
+            currentChunk++;
+            speakNext(id);
+        };
+
+        utterance.onerror = function (event) {
+            if (id !== runId || isPaused ||
+                event.error === "canceled" ||
+                event.error === "interrupted") return;
+
+            isReading = false;
+            updateButtons();
+            updateStatus("Bacaan terganggu. Sila cuba sekali lagi.");
+        };
+
+        speech.speak(utterance);
     }
 
-    const text = getReadableText();
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            updateStatus("Pelayar ini tidak menyokong fungsi bacaan suara.");
+            return;
+        }
 
-    if (!text) {
+        if (isReading && !isPaused) {
+            isPaused = true;
+            runId++;
+            speech.cancel();
+            updateButtons();
+            updateStatus("Bacaan dijeda. Tekan Sambung untuk meneruskan.");
+            return;
+        }
 
-        return;
-    }
+        if (isPaused) {
+            isPaused = false;
+            updateButtons();
+            updateStatus("Menyambung bacaan dari ayat seterusnya.");
+            const id = runId;
+            speech.cancel();
+            window.setTimeout(function () {
+                speakNext(id);
+            }, 150);
+            return;
+        }
 
-    utterance =
-        new SpeechSynthesisUtterance(text);
+        if (!prepareText()) {
+            updateStatus("Tiada kandungan artikel untuk dibaca.");
+            return;
+        }
 
-    utterance.lang = "ms-MY";
-
-    utterance.rate = 0.95;
-
-    utterance.pitch = 1;
-
-    utterance.volume = 1;
-
-    speech.speak(utterance);
-
-}
-
-
-/*
----------------------------------------------------------
-JEDA
----------------------------------------------------------
-*/
-
-function pauseReading() {
-
-    if (
-        "speechSynthesis" in window &&
-        speech.speaking
-    ) {
-
-        speech.pause();
-
-    }
-
-}
-
-
-/*
----------------------------------------------------------
-HENTIKAN
----------------------------------------------------------
-*/
-
-function stopReading() {
-
-    if ("speechSynthesis" in window) {
-
+        runId++;
+        const id = runId;
         speech.cancel();
+        isReading = true;
+        isPaused = false;
+        updateButtons();
+        updateStatus("Artikel sedang dibaca.");
 
-    }
+        speakNext(id);
+    });
 
-}
+    stopButton.addEventListener("click", function () {
+        runId++;
+        speech.cancel();
+        isReading = false;
+        isPaused = false;
+        currentChunk = 0;
+        chunks = [];
+        updateButtons();
+        updateStatus("Bacaan dihentikan.");
+    });
 
+    window.addEventListener("pagehide", function () {
+        runId++;
+        speech.cancel();
+    });
+
+    updateButtons();
+})();
 </script>
 
 </body>
