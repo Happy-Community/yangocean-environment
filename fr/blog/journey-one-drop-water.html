@@ -106,24 +106,47 @@ content="https://www.yangocean.com/images/Eneverydropwater.png">
     border-radius: 12px;
 }
 
-.tts-controls {
+/* READ ALOUD */
+
+.read-aloud-panel {
+    text-align: center;
+    margin: 25px auto;
+    padding: 20px;
+    background: #f1f7ed;
+    border-radius: 14px;
+}
+
+.read-aloud-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
-    margin: 20px 0 30px;
+    margin: 15px 0;
 }
 
-.tts-btn {
+.read-aloud-actions button {
     border: none;
     border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 18px;
+    padding: 12px 20px;
+    font-size: 16px;
     cursor: pointer;
+    background: #39734d;
+    color: white;
 }
 
-.tts-btn:hover {
-    opacity: 0.85;
+.read-aloud-actions button:hover {
+    opacity: 0.88;
+}
+
+.read-aloud-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#readAloudStatus {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
 }
 
 .water-cycle {
@@ -257,31 +280,23 @@ en eau dont dépend la vie.
 
 <!-- READ ALOUD -->
 
-<div class="tts-controls">
+<div class="read-aloud-panel">
 
-<button
-type="button"
-class="tts-btn play"
-onclick="togglePlay()"
-aria-label="Lire ou reprendre la lecture">
-🔊
-</button>
+    <p>Écoutez le voyage d'une goutte d'eau.</p>
 
-<button
-type="button"
-class="tts-btn pause"
-onclick="pauseReading()"
-aria-label="Mettre la lecture en pause">
-⏸
-</button>
+    <div class="read-aloud-actions">
+        <button type="button" id="readPauseButton">
+            ▶ Commencer la lecture
+        </button>
 
-<button
-type="button"
-class="tts-btn stop"
-onclick="stopReading()"
-aria-label="Arrêter la lecture">
-⏹
-</button>
+        <button type="button" id="stopReadingButton" disabled>
+            ⏹ Arrêter
+        </button>
+    </div>
+
+    <span id="readAloudStatus" role="status" aria-live="polite">
+        Prêt. Vous pouvez commencer la lecture.
+    </span>
 
 </div>
 
@@ -700,87 +715,224 @@ Retour au journal Yangocean →
 <!-- FULL ARTICLE READ ALOUD -->
 
 <script>
-let speech = window.speechSynthesis;
-let utterance = null;
+(function () {
+    const speech = window.speechSynthesis;
+    const readButton = document.getElementById("readPauseButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readAloudStatus");
 
-/*
-Collect the complete article.
-Read all H1, H2, H3 and P elements
-inside #content-to-read.
-Navigation, buttons and footer are excluded.
-*/
+    let chunks = [];
+    let currentIndex = 0;
+    let isReading = false;
+    let isPaused = false;
+    let runId = 0;
 
-function getReadableText() {
-    const content = document.getElementById("content-to-read");
-
-    if (!content) {
-        return "";
+    function updateStatus(message) {
+        status.textContent = message;
     }
 
-    const elements = content.querySelectorAll("h1, h2, h3, p");
+    function updateButtons() {
+        if (isPaused) {
+            readButton.textContent = "▶ Reprendre la lecture";
+        } else if (isReading) {
+            readButton.textContent = "⏸ Mettre en pause";
+        } else {
+            readButton.textContent = "▶ Commencer la lecture";
+        }
 
-    return Array.from(elements)
-        .map(function(element) {
-            return element.innerText.trim();
-        })
-        .filter(function(text) {
-            return text.length > 0;
-        })
-        .join(". ");
-}
-
-/* PLAY / RESUME */
-
-function togglePlay() {
-    if (!("speechSynthesis" in window)) {
-        alert("Désolé, votre navigateur ne prend pas en charge la lecture à voix haute.");
-        return;
+        stopButton.disabled = !isReading;
     }
 
-    if (speech.paused) {
-        speech.resume();
-        return;
+    function prepareText() {
+        const content = document.getElementById("content-to-read");
+
+        if (!content) {
+            return "";
+        }
+
+        const copy = content.cloneNode(true);
+
+        copy.querySelectorAll(
+            ".read-aloud-panel, .tts-controls, script, style"
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        return Array.from(copy.querySelectorAll("h1, h2, h3, p"))
+            .map(function (element) {
+                return (element.innerText || element.textContent || "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            })
+            .filter(function (text) {
+                return text.length > 0;
+            })
+            .join(". ");
     }
 
-    if (speech.speaking) {
-        return;
+    function splitIntoChunks(text) {
+        const sentences = text.match(/[^.!?;]+[.!?;]+|[^.!?;]+$/g) || [];
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            let remaining = sentence.trim();
+
+            while (remaining.length > 200) {
+                let splitAt = remaining.lastIndexOf(" ", 200);
+
+                if (splitAt < 80) {
+                    splitAt = 200;
+                }
+
+                result.push(remaining.slice(0, splitAt).trim());
+                remaining = remaining.slice(splitAt).trim();
+            }
+
+            if (remaining) {
+                result.push(remaining);
+            }
+        });
+
+        return result;
     }
 
-    const text = getReadableText();
+    function speakNext(id) {
+        if (id !== runId || isPaused || !isReading) {
+            return;
+        }
 
-    if (!text) {
-        return;
+        if (currentIndex >= chunks.length) {
+            isReading = false;
+            isPaused = false;
+            updateButtons();
+            updateStatus("Lecture terminée. Merci de votre écoute !");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            chunks[currentIndex]
+        );
+
+        utterance.lang = "fr-FR";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onend = function () {
+            if (id !== runId || isPaused || !isReading) {
+                return;
+            }
+
+            currentIndex++;
+            speakNext(id);
+        };
+
+        utterance.onerror = function (event) {
+            if (id !== runId || isPaused || !isReading) {
+                return;
+            }
+
+            if (
+                event.error === "canceled" ||
+                event.error === "interrupted"
+            ) {
+                return;
+            }
+
+            isReading = false;
+            isPaused = false;
+            updateButtons();
+            updateStatus("La lecture a été interrompue. Veuillez réessayer.");
+        };
+
+        speech.speak(utterance);
     }
 
-    utterance = new SpeechSynthesisUtterance(text);
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            updateStatus(
+                "Désolé, votre navigateur ne prend pas en charge la lecture vocale."
+            );
+            return;
+        }
 
-    utterance.lang = "fr-FR";
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+        if (isReading && !isPaused) {
+            isPaused = true;
+            runId++;
+            speech.cancel();
+            updateButtons();
+            updateStatus(
+                "Lecture en pause. Appuyez sur Reprendre pour continuer."
+            );
+            return;
+        }
 
-    speech.speak(utterance);
-}
+        if (isPaused) {
+            isPaused = false;
+            runId++;
+            const id = runId;
+            speech.cancel();
+            updateButtons();
+            updateStatus(
+                "Reprise au début de la phrase en cours."
+            );
 
-/* PAUSE */
+            setTimeout(function () {
+                speakNext(id);
+            }, 150);
 
-function pauseReading() {
-    if (
-        "speechSynthesis" in window &&
-        speech.speaking
-    ) {
-        speech.pause();
-    }
-}
+            return;
+        }
 
-/* STOP */
+        const text = prepareText();
 
-function stopReading() {
-    if ("speechSynthesis" in window) {
+        if (!text) {
+            updateStatus("Aucun contenu d'article à lire n'a été trouvé.");
+            return;
+        }
+
+        chunks = splitIntoChunks(text);
+        currentIndex = 0;
+        runId++;
+
+        const id = runId;
+
         speech.cancel();
-    }
-}
+        isReading = true;
+        isPaused = false;
+        updateButtons();
+        updateStatus("Lecture de l'article en cours.");
+
+        setTimeout(function () {
+            speakNext(id);
+        }, 150);
+    });
+
+    stopButton.addEventListener("click", function () {
+        runId++;
+        speech.cancel();
+
+        chunks = [];
+        currentIndex = 0;
+        isReading = false;
+        isPaused = false;
+
+        updateButtons();
+        updateStatus("Lecture arrêtée.");
+    });
+
+    window.addEventListener("pagehide", function () {
+        runId++;
+
+        if (speech) {
+            speech.cancel();
+        }
+    });
+
+    updateButtons();
+})();
 </script>
+
 
 </body>
 </html>
