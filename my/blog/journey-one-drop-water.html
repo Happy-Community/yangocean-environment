@@ -106,24 +106,47 @@ content="https://www.yangocean.com/images/Eneverydropwater.png">
     border-radius: 12px;
 }
 
-.tts-controls {
+/* READ ALOUD */
+
+.read-aloud-panel {
+    text-align: center;
+    margin: 25px auto;
+    padding: 20px;
+    background: #f1f7ed;
+    border-radius: 14px;
+}
+
+.read-aloud-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
-    margin: 20px 0 30px;
+    margin: 15px 0;
 }
 
-.tts-btn {
+.read-aloud-actions button {
     border: none;
     border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 18px;
+    padding: 12px 20px;
+    font-size: 16px;
     cursor: pointer;
+    background: #39734d;
+    color: white;
 }
 
-.tts-btn:hover {
-    opacity: 0.85;
+.read-aloud-actions button:hover {
+    opacity: 0.88;
+}
+
+.read-aloud-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#readAloudStatus {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
 }
 
 .water-cycle {
@@ -257,31 +280,23 @@ type="video/mp4">
 
 <!-- READ ALOUD -->
 
-<div class="tts-controls">
+<div class="read-aloud-panel">
 
-<button
-type="button"
-class="tts-btn play"
-onclick="togglePlay()"
-aria-label="အသံဖြင့် ဖတ်ရန် သို့မဟုတ် ပြန်လည်စတင်ရန်">
-🔊
-</button>
+    <p>ရေတစ်စက်၏ ခရီးစဉ်ကို နားဆင်ပါ။</p>
 
-<button
-type="button"
-class="tts-btn pause"
-onclick="pauseReading()"
-aria-label="ဖတ်ခြင်းကို ခေတ္တရပ်ရန်">
-⏸
-</button>
+    <div class="read-aloud-actions">
+        <button type="button" id="readPauseButton">
+            ▶ အသံဖြင့် ဖတ်ရန်
+        </button>
 
-<button
-type="button"
-class="tts-btn stop"
-onclick="stopReading()"
-aria-label="ဖတ်ခြင်းကို ရပ်ရန်">
-⏹
-</button>
+        <button type="button" id="stopReadingButton" disabled>
+            ⏹ ရပ်ရန်
+        </button>
+    </div>
+
+    <span id="readAloudStatus" role="status" aria-live="polite">
+        ဖတ်ရန် အသင့်ဖြစ်ပါပြီ။
+    </span>
 
 </div>
 
@@ -697,86 +712,166 @@ Yangocean ဆောင်းပါးများသို့ ပြန်သွ
 <!-- FULL ARTICLE READ ALOUD -->
 
 <script>
-let speech = window.speechSynthesis;
-let utterance = null;
+(function () {
+    const readButton = document.getElementById("readPauseButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readAloudStatus");
+    const speech = window.speechSynthesis;
 
-/*
-Collect all H1, H2, H3 and P elements
-inside the article.
+    let chunks = [];
+    let currentChunk = 0;
+    let isReading = false;
+    let isPaused = false;
+    let runId = 0;
 
-Navigation, buttons and footer are excluded.
-*/
-
-function getReadableText() {
-    const content = document.getElementById("content-to-read");
-
-    if (!content) {
-        return "";
+    function updateStatus(message) {
+        status.textContent = message;
     }
 
-    const elements = content.querySelectorAll("h1, h2, h3, p");
+    function updateButtons() {
+        readButton.textContent = isPaused
+            ? "▶ ဆက်ဖတ်ရန်"
+            : isReading
+                ? "⏸ ခေတ္တရပ်ရန်"
+                : "▶ အသံဖြင့် ဖတ်ရန်";
 
-    return Array.from(elements)
-        .map(function(element) {
-            return element.innerText.trim();
-        })
-        .filter(function(text) {
-            return text.length > 0;
-        })
-        .join(". ");
-}
-
-/* PLAY / RESUME */
-
-function togglePlay() {
-    if (!("speechSynthesis" in window)) {
-        alert("သင့်ဘရောက်ဇာတွင် အသံဖြင့်ဖတ်ရှုခြင်းကို မပံ့ပိုးပါ။");
-        return;
+        stopButton.disabled = !isReading;
     }
 
-    if (speech.paused) {
-        speech.resume();
-        return;
+    function prepareText() {
+        const article = document.getElementById("content-to-read");
+        if (!article) return false;
+
+        const copy = article.cloneNode(true);
+
+        copy.querySelectorAll(
+            ".read-aloud-panel, .tts-controls, script, style"
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        const text = (copy.innerText || copy.textContent || "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const sentences = text.match(/[^။!?]+[။!?]+|[^။!?]+$/g) || [];
+        chunks = [];
+
+        sentences.forEach(function (sentence) {
+            sentence = sentence.trim();
+
+            while (sentence.length > 200) {
+                let splitAt = sentence.lastIndexOf(" ", 200);
+                if (splitAt < 80) splitAt = 200;
+
+                chunks.push(sentence.slice(0, splitAt).trim());
+                sentence = sentence.slice(splitAt).trim();
+            }
+
+            if (sentence) chunks.push(sentence);
+        });
+
+        currentChunk = 0;
+        return chunks.length > 0;
     }
 
-    if (speech.speaking) {
-        return;
+    function speakNext(id) {
+        if (id !== runId || !isReading || isPaused) return;
+
+        if (currentChunk >= chunks.length) {
+            isReading = false;
+            isPaused = false;
+            updateButtons();
+            updateStatus("ဖတ်ရှုမှု ပြီးဆုံးပါပြီ။ နားဆင်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(chunks[currentChunk]);
+        utterance.lang = "my-MM";
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        utterance.onend = function () {
+            if (id !== runId || !isReading || isPaused) return;
+            currentChunk++;
+            speakNext(id);
+        };
+
+        utterance.onerror = function (event) {
+            if (id !== runId || isPaused ||
+                event.error === "canceled" ||
+                event.error === "interrupted") return;
+
+            isReading = false;
+            updateButtons();
+            updateStatus("ဖတ်ရှုမှု ရပ်တန့်သွားပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။");
+        };
+
+        speech.speak(utterance);
     }
 
-    const text = getReadableText();
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            updateStatus("ဤဘရောက်ဇာတွင် အသံဖြင့်ဖတ်ရှုခြင်းကို မပံ့ပိုးပါ။");
+            return;
+        }
 
-    if (!text) {
-        return;
-    }
+        if (isReading && !isPaused) {
+            isPaused = true;
+            runId++;
+            speech.cancel();
+            updateButtons();
+            updateStatus("ဖတ်ရှုမှု ခေတ္တရပ်ထားပါသည်။ ဆက်ဖတ်ရန် ခလုတ်ကို နှိပ်ပါ။");
+            return;
+        }
 
-    utterance = new SpeechSynthesisUtterance(text);
+        if (isPaused) {
+            isPaused = false;
+            updateButtons();
+            updateStatus("နောက်ဝါကျမှ ဆက်လက်ဖတ်ရှုနေပါသည်။");
+            const id = runId;
+            speech.cancel();
 
-    utterance.lang = "my-MM";
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+            window.setTimeout(function () {
+                speakNext(id);
+            }, 150);
+            return;
+        }
 
-    speech.speak(utterance);
-}
+        if (!prepareText()) {
+            updateStatus("ဖတ်ရှုရန် အကြောင်းအရာ မတွေ့ပါ။");
+            return;
+        }
 
-/* PAUSE */
-
-function pauseReading() {
-    if (
-        "speechSynthesis" in window &&
-        speech.speaking
-    ) {
-        speech.pause();
-    }
-}
-
-/* STOP */
-
-function stopReading() {
-    if ("speechSynthesis" in window) {
+        runId++;
+        const id = runId;
         speech.cancel();
-    }
-}
+        isReading = true;
+        isPaused = false;
+        updateButtons();
+        updateStatus("ဆောင်းပါးကို ဖတ်ရှုနေပါသည်။");
+
+        speakNext(id);
+    });
+
+    stopButton.addEventListener("click", function () {
+        runId++;
+        speech.cancel();
+        isReading = false;
+        isPaused = false;
+        currentChunk = 0;
+        chunks = [];
+        updateButtons();
+        updateStatus("ဖတ်ရှုမှုကို ရပ်လိုက်ပါပြီ။");
+    });
+
+    window.addEventListener("pagehide", function () {
+        runId++;
+        speech.cancel();
+    });
+
+    updateButtons();
+})();
 </script>
 
 </body>
