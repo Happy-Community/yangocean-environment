@@ -866,93 +866,201 @@ footer.footer a:hover {
 
     if (!readButton || !stopButton || !status || !mainContent) return;
 
-    let readingFinished = false;
+    let chunks = [];
+    let currentIndex = 0;
+    let isReading = false;
+    let isPaused = false;
+    let stopped = false;
+    let nextTimer = null;
 
     function resetReadAloud(message) {
+        isReading = false;
+        isPaused = false;
+        stopped = false;
+        chunks = [];
+        currentIndex = 0;
+
+        if (nextTimer !== null) {
+            clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         readButton.textContent = "🔊 Read Aloud";
         status.textContent = message ||
             "Use Read Aloud to listen to the main content of this page.";
-        readingFinished = false;
     }
 
-    readButton.addEventListener("click", function () {
-        if (!("speechSynthesis" in window)) {
-            status.textContent = "Read Aloud is not supported by this browser.";
-            return;
-        }
+    function splitLongSentence(sentence, maxLength) {
+        const words = sentence.trim().split(/\s+/);
+        const result = [];
+        let part = "";
 
-        if (window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
-            readButton.textContent = "▶ Resume";
-            status.textContent = "Reading paused. Select Resume to continue.";
-            return;
-        }
+        words.forEach(function (word) {
+            const candidate = part ? part + " " + word : word;
 
-        if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-            readButton.textContent = "⏸ Pause";
-            status.textContent = "Reading resumed.";
-            return;
-        }
+            if (candidate.length > maxLength && part) {
+                result.push(part);
+                part = word;
+            } else {
+                part = candidate;
+            }
+        });
 
+        if (part) result.push(part);
+        return result;
+    }
+
+    function prepareChunks() {
         const contentCopy = mainContent.cloneNode(true);
 
         contentCopy.querySelectorAll(
-            "script, style, .read-aloud, #readAloudStatus"
+            "script, style, .read-aloud, #readAloudStatus, img"
         ).forEach(function (element) {
             element.remove();
         });
 
-        const textToRead = contentCopy.innerText ||
+        const text = contentCopy.innerText ||
             contentCopy.textContent || "";
 
-        if (!textToRead.trim()) {
-            status.textContent = "There is no content available to read.";
+        const lines = text
+            .split(/\n+/)
+            .map(function (line) {
+                return line.replace(/\s+/g, " ").trim();
+            })
+            .filter(Boolean);
+
+        const result = [];
+
+        lines.forEach(function (line) {
+            const sentences = line.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [];
+
+            sentences.forEach(function (sentence) {
+                const cleanSentence = sentence.trim();
+
+                if (cleanSentence) {
+                    result.push(
+                        ...splitLongSentence(cleanSentence, 220)
+                    );
+                }
+            });
+        });
+
+        return result;
+    }
+
+    function speakNext() {
+        if (stopped || isPaused || !isReading) return;
+
+        if (currentIndex >= chunks.length) {
+            resetReadAloud("Finished reading the page.");
             return;
         }
 
-        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(
+            chunks[currentIndex]
+        );
 
-        const utterance = new SpeechSynthesisUtterance(textToRead);
         utterance.rate = 0.95;
         utterance.pitch = 1;
         utterance.lang = "en-US";
 
         utterance.onstart = function () {
-            readingFinished = false;
-            readButton.textContent = "⏸ Pause";
-            status.textContent = "Reading the page aloud.";
+            if (!stopped && !isPaused) {
+                readButton.textContent = "⏸ Pause";
+                status.textContent =
+                    "Reading the page aloud (" +
+                    (currentIndex + 1) + " of " + chunks.length + ").";
+            }
         };
 
         utterance.onend = function () {
-            readingFinished = true;
-            resetReadAloud("Finished reading the page.");
+            if (stopped || isPaused || !isReading) return;
+
+            currentIndex++;
+
+            // A short gap helps Android speech engines between chunks.
+            nextTimer = setTimeout(function () {
+                nextTimer = null;
+                speakNext();
+            }, 120);
         };
 
         utterance.onerror = function (event) {
-            if (event.error !== "canceled" &&
-                event.error !== "interrupted") {
-                status.textContent =
-                    "Reading could not be completed. Please try again.";
+            if (stopped || event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
             }
-            resetReadAloud(status.textContent);
+
+            resetReadAloud(
+                "Android speech error: " + event.error
+            );
         };
 
         window.speechSynthesis.speak(utterance);
+    }
+
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            status.textContent =
+                "Read Aloud is not supported by this browser.";
+            return;
+        }
+
+        if (isReading && !isPaused) {
+            isPaused = true;
+
+            if (nextTimer !== null) {
+                clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
+            window.speechSynthesis.pause();
+            readButton.textContent = "▶ Resume";
+            status.textContent =
+                "Reading paused. Select Resume to continue.";
+            return;
+        }
+
+        if (isReading && isPaused) {
+            isPaused = false;
+            window.speechSynthesis.resume();
+            readButton.textContent = "⏸ Pause";
+            status.textContent = "Reading resumed.";
+
+            if (!window.speechSynthesis.speaking) {
+                speakNext();
+            }
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        chunks = prepareChunks();
+        currentIndex = 0;
+
+        if (chunks.length === 0) {
+            status.textContent =
+                "There is no content available to read.";
+            return;
+        }
+
+        stopped = false;
+        isPaused = false;
+        isReading = true;
+
+        status.textContent = "Starting Read Aloud...";
+        speakNext();
     });
 
     stopButton.addEventListener("click", function () {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
+        stopped = true;
+        window.speechSynthesis.cancel();
         resetReadAloud("Reading stopped.");
     });
 
     window.addEventListener("beforeunload", function () {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
+        stopped = true;
+        window.speechSynthesis.cancel();
     });
 })();
 </script>
