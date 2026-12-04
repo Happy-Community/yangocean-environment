@@ -778,17 +778,28 @@ animals can continue to depend on it tomorrow.
     const readButton = document.getElementById("readPauseButton");
     const stopButton = document.getElementById("stopReadingButton");
     const status = document.getElementById("readAloudStatus");
+    const article = document.getElementById("content-to-read");
+
+    if (!readButton || !stopButton || !status || !article) {
+        return;
+    }
+
+    if (!("speechSynthesis" in window) ||
+        typeof SpeechSynthesisUtterance === "undefined") {
+        readButton.disabled = true;
+        stopButton.disabled = true;
+        status.textContent = "Read Aloud is not supported by this browser.";
+        return;
+    }
+
     const speech = window.speechSynthesis;
 
     let chunks = [];
-    let currentChunk = 0;
+    let currentIndex = 0;
     let isReading = false;
     let isPaused = false;
-    let runId = 0;
-
-    function updateStatus(message) {
-        status.textContent = message;
-    }
+    let stopped = false;
+    let nextTimer = null;
 
     function updateButtons() {
         readButton.textContent = isPaused
@@ -800,13 +811,34 @@ animals can continue to depend on it tomorrow.
         stopButton.disabled = !isReading;
     }
 
-    function prepareText() {
-        const article = document.getElementById("content-to-read");
-        if (!article) return false;
+    function splitLongSentence(sentence, maxLength) {
+        const words = sentence.split(/\s+/);
+        const parts = [];
+        let part = "";
 
+        words.forEach(function (word) {
+            const candidate = part ? part + " " + word : word;
+
+            if (candidate.length > maxLength && part) {
+                parts.push(part);
+                part = word;
+            } else {
+                part = candidate;
+            }
+        });
+
+        if (part) {
+            parts.push(part);
+        }
+
+        return parts;
+    }
+
+    function prepareChunks() {
         const copy = article.cloneNode(true);
+
         copy.querySelectorAll(
-            ".read-aloud-panel, .tts-controls, script, style"
+            ".read-aloud-panel, .tts-controls, script, style, video"
         ).forEach(function (element) {
             element.remove();
         });
@@ -816,117 +848,159 @@ animals can continue to depend on it tomorrow.
             .trim();
 
         const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
-        chunks = [];
+        const result = [];
 
         sentences.forEach(function (sentence) {
-            sentence = sentence.trim();
+            const cleanSentence = sentence.trim();
 
-            while (sentence.length > 200) {
-                let splitAt = sentence.lastIndexOf(" ", 200);
-                if (splitAt < 80) splitAt = 200;
-
-                chunks.push(sentence.slice(0, splitAt).trim());
-                sentence = sentence.slice(splitAt).trim();
+            if (cleanSentence) {
+                result.push(...splitLongSentence(cleanSentence, 220));
             }
-
-            if (sentence) chunks.push(sentence);
         });
 
-        currentChunk = 0;
-        return chunks.length > 0;
+        return result;
     }
 
-    function speakNext(id) {
-        if (id !== runId || !isReading || isPaused) return;
-
-        if (currentChunk >= chunks.length) {
-            isReading = false;
-            isPaused = false;
-            updateButtons();
-            updateStatus("Finished reading. Thank you for listening.");
+    function speakNext() {
+        if (stopped || isPaused || !isReading) {
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(chunks[currentChunk]);
+        if (currentIndex >= chunks.length) {
+            isReading = false;
+            isPaused = false;
+            stopped = false;
+            chunks = [];
+            currentIndex = 0;
+            updateButtons();
+            status.textContent = "Finished reading. Thank you for listening.";
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            chunks[currentIndex]
+        );
+
         utterance.lang = "en-US";
-        utterance.rate = 0.9;
+        utterance.rate = 0.95;
         utterance.pitch = 1;
 
+        utterance.onstart = function () {
+            if (!stopped && !isPaused && isReading) {
+                status.textContent =
+                    "Reading the article aloud (" +
+                    (currentIndex + 1) + " of " + chunks.length + ").";
+            }
+        };
+
         utterance.onend = function () {
-            if (id !== runId || !isReading || isPaused) return;
-            currentChunk++;
-            speakNext(id);
+            if (stopped || isPaused || !isReading) {
+                return;
+            }
+
+            currentIndex++;
+
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
+                speakNext();
+            }, 120);
         };
 
         utterance.onerror = function (event) {
-            if (id !== runId || isPaused ||
+            if (
+                stopped ||
+                isPaused ||
                 event.error === "canceled" ||
-                event.error === "interrupted") return;
+                event.error === "interrupted"
+            ) {
+                return;
+            }
 
             isReading = false;
+            isPaused = false;
             updateButtons();
-            updateStatus("Reading was interrupted. Please try again.");
+            status.textContent =
+                "Reading could not be completed. Please try again.";
         };
 
         speech.speak(utterance);
     }
 
     readButton.addEventListener("click", function () {
-        if (!("speechSynthesis" in window)) {
-            updateStatus("Read Aloud is not supported by this browser.");
-            return;
-        }
-
         if (isReading && !isPaused) {
             isPaused = true;
-            runId++;
+
+            if (nextTimer !== null) {
+                window.clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
             speech.cancel();
             updateButtons();
-            updateStatus("Paused. Press Resume to continue.");
+            status.textContent = "Paused. Press Resume to continue.";
             return;
         }
 
-        if (isPaused) {
+        if (isReading && isPaused) {
             isPaused = false;
             updateButtons();
-            updateStatus("Resuming from the interrupted sentence.");
-            const id = runId;
-            speech.cancel();
-            window.setTimeout(function () {
-                speakNext(id);
-            }, 150);
+            status.textContent = "Resuming reading.";
+            speakNext();
             return;
         }
 
-        if (!prepareText()) {
-            updateStatus("No article text is available.");
-            return;
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
         }
 
-        runId++;
-        const id = runId;
         speech.cancel();
-        isReading = true;
-        isPaused = false;
-        updateButtons();
-        updateStatus("Reading the article aloud.");
 
-        speakNext(id);
+        chunks = prepareChunks();
+        currentIndex = 0;
+
+        if (chunks.length === 0) {
+            status.textContent = "No article text is available.";
+            updateButtons();
+            return;
+        }
+
+        stopped = false;
+        isPaused = false;
+        isReading = true;
+
+        updateButtons();
+        status.textContent = "Starting Read Aloud.";
+        speakNext();
     });
 
     stopButton.addEventListener("click", function () {
-        runId++;
+        stopped = true;
+
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         speech.cancel();
+
         isReading = false;
         isPaused = false;
-        currentChunk = 0;
+        currentIndex = 0;
         chunks = [];
+
         updateButtons();
-        updateStatus("Reading stopped.");
+        status.textContent = "Reading stopped.";
     });
 
     window.addEventListener("pagehide", function () {
-        runId++;
+        stopped = true;
+
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         speech.cancel();
     });
 
