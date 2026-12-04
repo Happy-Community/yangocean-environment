@@ -1014,7 +1014,9 @@ footer.footer a:hover {
                 nextTimer = null;
             }
 
-            window.speechSynthesis.pause();
+            // Android-friendly pause: cancel the current chunk
+            // but preserve currentIndex so it can be replayed.
+            window.speechSynthesis.cancel();
             readButton.textContent = "▶ Resume";
             status.textContent =
                 "Reading paused. Select Resume to continue.";
@@ -1023,13 +1025,9 @@ footer.footer a:hover {
 
         if (isReading && isPaused) {
             isPaused = false;
-            window.speechSynthesis.resume();
             readButton.textContent = "⏸ Pause";
             status.textContent = "Reading resumed.";
-
-            if (!window.speechSynthesis.speaking) {
-                speakNext();
-            }
+            speakNext();
             return;
         }
 
