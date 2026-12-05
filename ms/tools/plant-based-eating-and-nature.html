@@ -1058,13 +1058,7 @@ readButton.addEventListener("click", function() {
 
     if (isPaused && isReading) {
         isPaused = false;
-        const resumeSession = session;
-
-        setTimeout(function() {
-            if (resumeSession === session && isReading && !isPaused) {
-                speakNextChunk(resumeSession);
-            }
-        }, 300);
+        window.speechSynthesis.resume();
         return;
     }
 
@@ -1089,11 +1083,10 @@ readButton.addEventListener("click", function() {
 });
 
 pauseButton.addEventListener("click", function() {
-    if (isReading && !isPaused) {
-        isPaused = true;
-        session++;
-        window.speechSynthesis.cancel();
-    }
+    if (!isReading || isPaused) return;
+
+    isPaused = true;
+    window.speechSynthesis.pause();
 });
 
 stopButton.addEventListener("click", function() {
