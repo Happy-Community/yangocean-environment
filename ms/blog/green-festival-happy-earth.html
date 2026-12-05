@@ -1884,141 +1884,147 @@ footer a:focus-visible {
 
 <script>
 (function () {
-
     const playButton = document.getElementById("playButton");
     const pauseButton = document.getElementById("pauseButton");
     const stopButton = document.getElementById("stopButton");
     const status = document.getElementById("readAloudStatus");
     const mainContent = document.getElementById("content-to-read");
 
-    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) {
-        return;
-    }
+    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) return;
 
-    let utterance = null;
+    let chunks = [];
+    let currentIndex = 0;
+    let isReading = false;
+    let isPaused = false;
+    let session = 0;
 
-    function getReadableText() {
-
+    function prepareChunks() {
         const copy = mainContent.cloneNode(true);
-
         copy.querySelectorAll(
             "script, style, .tts-controls, #readAloudStatus"
-        ).forEach(function (element) {
-            element.remove();
-        });
+        ).forEach(element => element.remove());
 
-        return Array.from(
+        const text = Array.from(
             copy.querySelectorAll("h1, h2, h3, p, li")
         )
-        .map(function (element) {
-            return element.innerText.trim();
-        })
+        .map(element => element.innerText.trim())
         .filter(Boolean)
-        .join(". ");
+        .join(". ")
+        .replace(/\s+/g, " ")
+        .trim();
 
+        const sentences = text.match(/[^.!?。！？]+[.!?。！？]?/g) || [];
+        const result = [];
+
+        sentences.forEach(sentence => {
+            sentence = sentence.trim();
+            while (sentence.length > 220) {
+                let cut = sentence.lastIndexOf(" ", 220);
+                if (cut < 1) cut = 220;
+                result.push(sentence.slice(0, cut).trim());
+                sentence = sentence.slice(cut).trim();
+            }
+            if (sentence) result.push(sentence);
+        });
+
+        return result;
     }
 
-    playButton.addEventListener("click", function () {
+    function speakNext(mySession) {
+        if (mySession !== session || !isReading || isPaused) return;
 
-        if (!("speechSynthesis" in window)) {
-            status.textContent =
-                "Maaf, pelayar anda tidak menyokong fungsi bacaan suara.";
+        if (currentIndex >= chunks.length) {
+            isReading = false;
+            status.textContent = "Selesai membaca kandungan halaman.";
             return;
         }
 
-        if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-            status.textContent = "Bacaan disambung semula.";
-            return;
-        }
-
-        if (window.speechSynthesis.speaking) {
-            status.textContent =
-                "Bacaan sedang berlangsung. Pilih Jeda atau Henti.";
-            return;
-        }
-
-        const text = getReadableText();
-
-        if (!text) {
-            status.textContent = "Tiada kandungan untuk dibaca.";
-            return;
-        }
-
-        utterance = new SpeechSynthesisUtterance(text);
-
+        const utterance = new SpeechSynthesisUtterance(chunks[currentIndex]);
         utterance.lang = "ms-MY";
         utterance.rate = 0.95;
         utterance.pitch = 1;
 
         utterance.onstart = function () {
-            status.textContent = "Sedang membaca kandungan halaman.";
+            if (mySession === session) {
+                status.textContent = "Sedang membaca kandungan halaman.";
+            }
         };
 
         utterance.onend = function () {
-            utterance = null;
-            status.textContent = "Selesai membaca kandungan halaman.";
+            if (mySession !== session || !isReading || isPaused) return;
+            currentIndex++;
+            setTimeout(() => speakNext(mySession), 120);
         };
 
         utterance.onerror = function (event) {
-
-            utterance = null;
-
-            if (
-                event.error !== "canceled" &&
-                event.error !== "interrupted"
-            ) {
-                status.textContent =
-                    "Bacaan tidak dapat diselesaikan. Sila cuba lagi.";
-            }
-
+            if (mySession !== session || !isReading || isPaused) return;
+            if (event.error === "canceled" || event.error === "interrupted") return;
+            currentIndex++;
+            setTimeout(() => speakNext(mySession), 120);
         };
 
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
+        speechSynthesis.speak(utterance);
+    }
 
+    playButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            status.textContent = "Maaf, pelayar anda tidak menyokong fungsi bacaan suara.";
+            return;
+        }
+
+        if (isPaused) {
+            isPaused = false;
+            isReading = true;
+            status.textContent = "Bacaan disambung semula.";
+            speakNext(session);
+            return;
+        }
+
+        if (isReading) {
+            status.textContent = "Bacaan sedang berlangsung. Pilih Jeda atau Henti.";
+            return;
+        }
+
+        speechSynthesis.cancel();
+        chunks = prepareChunks();
+        currentIndex = 0;
+
+        if (!chunks.length) {
+            status.textContent = "Tiada kandungan untuk dibaca.";
+            return;
+        }
+
+        session++;
+        isReading = true;
+        isPaused = false;
+        speakNext(session);
     });
 
     pauseButton.addEventListener("click", function () {
-
-        if (
-            "speechSynthesis" in window &&
-            window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused
-        ) {
-
-            window.speechSynthesis.pause();
-
-            status.textContent =
-                "Bacaan dijeda. Pilih Baca Kuat untuk menyambung semula.";
-
+        if (isReading && !isPaused) {
+            isPaused = true;
+            speechSynthesis.cancel();
+            status.textContent = "Bacaan dijeda. Pilih Baca Kuat untuk menyambung semula.";
         } else {
-
             status.textContent = "Tiada bacaan aktif untuk dijeda.";
-
         }
-
     });
 
     stopButton.addEventListener("click", function () {
-
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-
-        utterance = null;
+        session++;
+        isReading = false;
+        isPaused = false;
+        currentIndex = 0;
+        speechSynthesis.cancel();
         status.textContent = "Bacaan dihentikan.";
-
     });
 
-    window.addEventListener("beforeunload", function () {
-
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-
+    window.addEventListener("pagehide", function () {
+        session++;
+        isReading = false;
+        isPaused = false;
+        speechSynthesis.cancel();
     });
-
 })();
 </script>
 

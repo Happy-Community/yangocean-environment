@@ -2155,165 +2155,169 @@ footer a:focus-visible {
     const status = document.getElementById("readAloudStatus");
     const mainContent = document.getElementById("content-to-read");
 
-    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) {
-        return;
-    }
+    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) return;
 
+    let chunks = [];
+    let currentIndex = 0;
+    let isPaused = false;
+    let isReading = false;
+    let session = 0;
     let utterance = null;
 
     function getReadableText() {
-
-        const copy = mainContent.cloneNode(true);
+        const copy = document.getElementById("content-to-read").cloneNode(true);
 
         copy.querySelectorAll(
-            "script, style, .tts-controls, #readAloudStatus"
+            "script, style, button, input, select, textarea, .tts-controls, #readAloudStatus, .read-aloud"
         ).forEach(function (element) {
-
             element.remove();
-
         });
 
         return Array.from(
             copy.querySelectorAll("h1, h2, h3, p, li")
         )
         .map(function (element) {
-
             return element.innerText.trim();
-
         })
         .filter(Boolean)
-        .join("။ ");
+        .join(". ");
+    }
 
+    function prepareChunks(text) {
+        const sentences = text.match(/[^.!?。！？；;։]+[.!?。！？；;։]?/gu) || [text];
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            let remaining = sentence.trim();
+
+            while (Array.from(remaining).length > 220) {
+                const chars = Array.from(remaining);
+                let cut = 220;
+
+                for (let i = 219; i > 120; i--) {
+                    if (/\s/.test(chars[i])) {
+                        cut = i;
+                        break;
+                    }
+                }
+
+                result.push(chars.slice(0, cut).join("").trim());
+                remaining = chars.slice(cut).join("").trim();
+            }
+
+            if (remaining) result.push(remaining);
+        });
+
+        return result;
+    }
+
+    function speakNextChunk(activeSession) {
+        if (activeSession !== session || isPaused) return;
+
+        if (currentIndex >= chunks.length) {
+            isReading = false;
+            utterance = null;
+            status.textContent = "စာမျက်နှာပါ အကြောင်းအရာများကို ဖတ်ရှုပြီးပါပြီ။";
+            return;
+        }
+
+        const part = chunks[currentIndex++];
+        const nextUtterance = new SpeechSynthesisUtterance(part);
+
+        utterance = nextUtterance;
+        nextUtterance.lang = "my-MM";
+        nextUtterance.rate = 0.95;
+        nextUtterance.pitch = 1;
+
+        nextUtterance.onstart = function () {
+            if (activeSession !== session) return;
+            status.textContent = "စာမျက်နှာပါ အကြောင်းအရာများကို အသံဖတ်ရှုနေပါသည်။";
+        };
+
+        nextUtterance.onend = function () {
+            if (activeSession !== session || isPaused) return;
+
+            utterance = null;
+            window.setTimeout(function () {
+                speakNextChunk(activeSession);
+            }, 120);
+        };
+
+        nextUtterance.onerror = function (event) {
+            if (activeSession !== session) return;
+
+            utterance = null;
+
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+                isReading = false;
+            status.textContent = "အသံဖတ်ရှုမှု မအောင်မြင်ပါ။ နောက်တစ်ကြိမ် ပြန်လည်ကြိုးစားပါ။";
+            }
+        };
+
+        window.speechSynthesis.speak(nextUtterance);
     }
 
     playButton.addEventListener("click", function () {
-
         if (!("speechSynthesis" in window)) {
-
-            status.textContent =
-                "ဝမ်းနည်းပါသည်။ သင့်ဘရောက်ဇာတွင် အသံဖတ်ရှုနိုင်သည့် လုပ်ဆောင်ချက်ကို မပံ့ပိုးပါ။";
-
+            status.textContent = "ဝမ်းနည်းပါသည်။ သင့်ဘရောက်ဇာတွင် အသံဖတ်ရှုနိုင်သည့် လုပ်ဆောင်ချက်ကို မပံ့ပိုးပါ။";
             return;
-
         }
 
-        if (window.speechSynthesis.paused) {
-
-            window.speechSynthesis.resume();
-
+        if (isPaused && isReading) {
+            isPaused = false;
             status.textContent = "အသံဖတ်ရှုမှုကို ဆက်လက်လုပ်ဆောင်နေပါသည်။";
-
+            speakNextChunk(session);
             return;
-
         }
 
-        if (window.speechSynthesis.speaking) {
-
-            status.textContent =
-                "လက်ရှိ အသံဖတ်ရှုနေပါသည်။ ခေတ္တရပ်ရန် သို့မဟုတ် ရပ်ရန် ရွေးချယ်ပါ။";
-
+        if (isReading) {
+            status.textContent = "လက်ရှိ အသံဖတ်ရှုနေပါသည်။ ခေတ္တရပ်ရန် သို့မဟုတ် ရပ်ရန် ရွေးချယ်ပါ။";
             return;
-
         }
-
-        const text = getReadableText();
-
-        if (!text) {
-
-            status.textContent = "ဖတ်ရှုရန် စာသားမရှိပါ။";
-
-            return;
-
-        }
-
-        utterance = new SpeechSynthesisUtterance(text);
-
-        utterance.lang = "my-MM";
-        utterance.rate = 0.9;
-        utterance.pitch = 1;
-
-        utterance.onstart = function () {
-
-            status.textContent = "စာမျက်နှာပါ အကြောင်းအရာများကို အသံဖတ်ရှုနေပါသည်။";
-
-        };
-
-        utterance.onend = function () {
-
-            utterance = null;
-
-            status.textContent = "စာမျက်နှာပါ အကြောင်းအရာများကို ဖတ်ရှုပြီးပါပြီ။";
-
-        };
-
-        utterance.onerror = function (event) {
-
-            utterance = null;
-
-            if (
-                event.error !== "canceled" &&
-                event.error !== "interrupted"
-            ) {
-
-                status.textContent =
-                    "အသံဖတ်ရှုမှု မအောင်မြင်ပါ။ နောက်တစ်ကြိမ် ပြန်လည်ကြိုးစားပါ။";
-
-            }
-
-        };
 
         window.speechSynthesis.cancel();
 
-        window.speechSynthesis.speak(utterance);
+        session++;
+        chunks = prepareChunks(getReadableText());
+        currentIndex = 0;
+        isPaused = false;
 
+        if (!chunks.length) {
+            status.textContent = "ဖတ်ရှုရန် စာသားမရှိပါ။";
+            return;
+        }
+
+        isReading = true;
+        speakNextChunk(session);
     });
 
     pauseButton.addEventListener("click", function () {
-
-        if (
-            "speechSynthesis" in window &&
-            window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused
-        ) {
-
-            window.speechSynthesis.pause();
-
-            status.textContent =
-                "အသံဖတ်ရှုမှုကို ခေတ္တရပ်ထားပါသည်။ ဆက်လက်ဖတ်ရှုရန် အသံဖတ်ရန် ခလုတ်ကို နှိပ်ပါ။";
-
+        if (isReading && !isPaused) {
+            isPaused = true;
+            window.speechSynthesis.cancel();
+            utterance = null;
+            status.textContent = "အသံဖတ်ရှုမှုကို ခေတ္တရပ်ထားပါသည်။ ဆက်လက်ဖတ်ရှုရန် အသံဖတ်ရန် ခလုတ်ကို နှိပ်ပါ။";
         } else {
-
-            status.textContent =
-                "လက်ရှိ အသံဖတ်ရှုမှု မရှိပါ။";
-
+            status.textContent = "လက်ရှိ အသံဖတ်ရှုမှု မရှိပါ။";
         }
-
     });
 
     stopButton.addEventListener("click", function () {
-
-        if ("speechSynthesis" in window) {
-
-            window.speechSynthesis.cancel();
-
-        }
+        session++;
+        window.speechSynthesis.cancel();
 
         utterance = null;
-
+        chunks = [];
+        currentIndex = 0;
+        isPaused = false;
+        isReading = false;
         status.textContent = "အသံဖတ်ရှုမှုကို ရပ်လိုက်ပါပြီ။";
-
     });
 
     window.addEventListener("beforeunload", function () {
-
-        if ("speechSynthesis" in window) {
-
-            window.speechSynthesis.cancel();
-
-        }
-
+        session++;
+        window.speechSynthesis.cancel();
     });
-
 })();
 </script>
 

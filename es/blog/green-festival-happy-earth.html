@@ -1721,18 +1721,20 @@ footer a:focus-visible {
     const status = document.getElementById("readAloudStatus");
     const mainContent = document.getElementById("content-to-read");
 
-    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) {
-        return;
-    }
+    if (!playButton || !pauseButton || !stopButton || !status || !mainContent) return;
 
+    let chunks = [];
+    let currentIndex = 0;
+    let isPaused = false;
+    let isReading = false;
+    let session = 0;
     let utterance = null;
 
     function getReadableText() {
-
-        const copy = mainContent.cloneNode(true);
+        const copy = document.getElementById("content-to-read").cloneNode(true);
 
         copy.querySelectorAll(
-            "script, style, .tts-controls, #readAloudStatus"
+            "script, style, button, input, select, textarea, .tts-controls, #readAloudStatus, .read-aloud"
         ).forEach(function (element) {
             element.remove();
         });
@@ -1745,110 +1747,143 @@ footer a:focus-visible {
         })
         .filter(Boolean)
         .join(". ");
+    }
 
+    function prepareChunks(text) {
+        const sentences = text.match(/[^.!?。！？；;։]+[.!?。！？；;։]?/gu) || [text];
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            let remaining = sentence.trim();
+
+            while (Array.from(remaining).length > 220) {
+                const chars = Array.from(remaining);
+                let cut = 220;
+
+                for (let i = 219; i > 120; i--) {
+                    if (/\s/.test(chars[i])) {
+                        cut = i;
+                        break;
+                    }
+                }
+
+                result.push(chars.slice(0, cut).join("").trim());
+                remaining = chars.slice(cut).join("").trim();
+            }
+
+            if (remaining) result.push(remaining);
+        });
+
+        return result;
+    }
+
+    function speakNextChunk(activeSession) {
+        if (activeSession !== session || isPaused) return;
+
+        if (currentIndex >= chunks.length) {
+            isReading = false;
+            utterance = null;
+            status.textContent = "La lectura de la página ha finalizado.";
+            return;
+        }
+
+        const part = chunks[currentIndex++];
+        const nextUtterance = new SpeechSynthesisUtterance(part);
+
+        utterance = nextUtterance;
+        nextUtterance.lang = "es-ES";
+        nextUtterance.rate = 0.95;
+        nextUtterance.pitch = 1;
+
+        nextUtterance.onstart = function () {
+            if (activeSession !== session) return;
+            status.textContent = "La página se está leyendo en voz alta.";
+        };
+
+        nextUtterance.onend = function () {
+            if (activeSession !== session || isPaused) return;
+
+            utterance = null;
+            window.setTimeout(function () {
+                speakNextChunk(activeSession);
+            }, 120);
+        };
+
+        nextUtterance.onerror = function (event) {
+            if (activeSession !== session) return;
+
+            utterance = null;
+
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+                isReading = false;
+            status.textContent = "No se ha podido completar la lectura. Inténtalo de nuevo.";
+            }
+        };
+
+        window.speechSynthesis.speak(nextUtterance);
     }
 
     playButton.addEventListener("click", function () {
-
         if (!("speechSynthesis" in window)) {
-            status.textContent =
-                "Lo sentimos, tu navegador no admite la lectura en voz alta.";
+            status.textContent = "Lo sentimos, tu navegador no admite la lectura en voz alta.";
             return;
         }
 
-        if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
+        if (isPaused && isReading) {
+            isPaused = false;
             status.textContent = "La lectura se ha reanudado.";
+            speakNextChunk(session);
             return;
         }
 
-        if (window.speechSynthesis.speaking) {
-            status.textContent =
-                "La lectura ya está en curso. Utiliza Pausar o Detener.";
+        if (isReading) {
+            status.textContent = "La lectura ya está en curso. Utiliza Pausar o Detener.";
             return;
         }
 
-        const text = getReadableText();
+        window.speechSynthesis.cancel();
 
-        if (!text) {
+        session++;
+        chunks = prepareChunks(getReadableText());
+        currentIndex = 0;
+        isPaused = false;
+
+        if (!chunks.length) {
             status.textContent = "No se ha encontrado contenido para leer.";
             return;
         }
 
-        utterance = new SpeechSynthesisUtterance(text);
-
-        utterance.lang = "es-ES";
-        utterance.rate = 0.95;
-        utterance.pitch = 1;
-
-        utterance.onstart = function () {
-            status.textContent = "La página se está leyendo en voz alta.";
-        };
-
-        utterance.onend = function () {
-            utterance = null;
-            status.textContent = "La lectura de la página ha finalizado.";
-        };
-
-        utterance.onerror = function (event) {
-
-            utterance = null;
-
-            if (
-                event.error !== "canceled" &&
-                event.error !== "interrupted"
-            ) {
-                status.textContent =
-                    "No se ha podido completar la lectura. Inténtalo de nuevo.";
-            }
-
-        };
-
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
-
+        isReading = true;
+        speakNextChunk(session);
     });
 
     pauseButton.addEventListener("click", function () {
-
-        if (
-            "speechSynthesis" in window &&
-            window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused
-        ) {
-
-            window.speechSynthesis.pause();
-
-            status.textContent =
-                "Lectura pausada. Selecciona Leer en voz alta para continuar.";
-
+        if (isReading && !isPaused) {
+            isPaused = true;
+            window.speechSynthesis.cancel();
+            utterance = null;
+            status.textContent = "Lectura pausada. Selecciona Leer en voz alta para continuar.";
         } else {
-
             status.textContent = "No hay ninguna lectura activa para pausar.";
-
         }
-
     });
 
     stopButton.addEventListener("click", function () {
-
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
+        session++;
+        window.speechSynthesis.cancel();
 
         utterance = null;
+        chunks = [];
+        currentIndex = 0;
+        isPaused = false;
+        isReading = false;
         status.textContent = "Lectura detenida.";
-
     });
 
     window.addEventListener("beforeunload", function () {
-
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-
+        session++;
+        window.speechSynthesis.cancel();
     });
-
 })();
 </script>
 
