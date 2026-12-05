@@ -1096,7 +1096,12 @@ comparisonForm.addEventListener("submit", function(event) {
 
         if (isPaused && isReading) {
             isPaused = false;
-            window.speechSynthesis.resume();
+            const resumeSession = session;
+            setTimeout(function() {
+                if (resumeSession === session && isReading && !isPaused) {
+                    speakNextChunk(resumeSession);
+                }
+            }, 300);
             return;
         }
 
@@ -1121,11 +1126,12 @@ comparisonForm.addEventListener("submit", function(event) {
         speakNextChunk(session);
     });
 
-    pauseButton.addEventListener("click", function () {
+    pauseButton.addEventListener("click", function() {
         if (!isReading || isPaused) return;
 
         isPaused = true;
-        window.speechSynthesis.pause();
+        session++;
+        window.speechSynthesis.cancel();
     });
 
     stopButton.addEventListener("click", function () {
