@@ -1972,11 +1972,16 @@ footer a:focus-visible {
             return;
         }
 
-        if (isPaused) {
+        if (isPaused && isReading) {
             isPaused = false;
-            isReading = true;
+            const resumeSession = session;
             status.textContent = "Bacaan disambung semula.";
-            speakNext(session);
+
+            setTimeout(function () {
+                if (resumeSession === session && isReading && !isPaused) {
+                    speakNext(resumeSession);
+                }
+            }, 300);
             return;
         }
 
@@ -1985,6 +1990,7 @@ footer a:focus-visible {
             return;
         }
 
+        session++;
         speechSynthesis.cancel();
         chunks = prepareChunks();
         currentIndex = 0;
@@ -1994,7 +2000,6 @@ footer a:focus-visible {
             return;
         }
 
-        session++;
         isReading = true;
         isPaused = false;
         speakNext(session);
@@ -2003,6 +2008,7 @@ footer a:focus-visible {
     pauseButton.addEventListener("click", function () {
         if (isReading && !isPaused) {
             isPaused = true;
+            session++;
             speechSynthesis.cancel();
             status.textContent = "Bacaan dijeda. Pilih Baca Kuat untuk menyambung semula.";
         } else {

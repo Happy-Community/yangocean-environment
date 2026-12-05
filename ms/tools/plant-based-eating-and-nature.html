@@ -1012,11 +1012,14 @@ function prepareReadingChunks() {
     return result;
 }
 
-function speakNextChunk() {
-    if (!isReading || isPaused) return;
+let session = 0;
+
+function speakNextChunk(activeSession) {
+    if (activeSession !== session || !isReading || isPaused) return;
 
     if (currentIndex >= chunks.length) {
         isReading = false;
+        isPaused = false;
         return;
     }
 
@@ -1026,19 +1029,25 @@ function speakNextChunk() {
     utterance.pitch = 1;
 
     utterance.onend = function() {
-        if (!isReading || isPaused) return;
+        if (activeSession !== session || !isReading || isPaused) return;
+
         currentIndex++;
-        setTimeout(speakNextChunk, 120);
+        setTimeout(function() {
+            speakNextChunk(activeSession);
+        }, 120);
     };
 
     utterance.onerror = function(event) {
-        if (!isReading || isPaused) return;
+        if (activeSession !== session || !isReading || isPaused) return;
         if (event.error === "canceled" || event.error === "interrupted") return;
+
         currentIndex++;
-        setTimeout(speakNextChunk, 120);
+        setTimeout(function() {
+            speakNextChunk(activeSession);
+        }, 120);
     };
 
-    speechSynthesis.speak(utterance);
+    window.speechSynthesis.speak(utterance);
 }
 
 readButton.addEventListener("click", function() {
@@ -1047,46 +1056,59 @@ readButton.addEventListener("click", function() {
         return;
     }
 
-    if (isPaused) {
+    if (isPaused && isReading) {
         isPaused = false;
-        isReading = true;
-        speakNextChunk();
+        const resumeSession = session;
+
+        setTimeout(function() {
+            if (resumeSession === session && isReading && !isPaused) {
+                speakNextChunk(resumeSession);
+            }
+        }, 300);
         return;
     }
 
     if (isReading) return;
 
-    speechSynthesis.cancel();
+    session++;
+    window.speechSynthesis.cancel();
+
     chunks = prepareReadingChunks();
     currentIndex = 0;
 
     if (!chunks.length) {
+        isReading = false;
+        isPaused = false;
         alert("Tiada kandungan untuk dibaca.");
         return;
     }
 
     isReading = true;
-    speakNextChunk();
+    isPaused = false;
+    speakNextChunk(session);
 });
 
 pauseButton.addEventListener("click", function() {
     if (isReading && !isPaused) {
         isPaused = true;
-        speechSynthesis.cancel();
+        session++;
+        window.speechSynthesis.cancel();
     }
 });
 
 stopButton.addEventListener("click", function() {
+    session++;
     isReading = false;
     isPaused = false;
     currentIndex = 0;
-    speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
 });
 
 window.addEventListener("pagehide", function() {
+    session++;
     isReading = false;
     isPaused = false;
-    speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
 });
 </script>
 

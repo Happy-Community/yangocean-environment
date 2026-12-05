@@ -2221,7 +2221,7 @@ footer a:focus-visible {
             return;
         }
 
-        const part = chunks[currentIndex++];
+        const part = chunks[currentIndex];
         const nextUtterance = new SpeechSynthesisUtterance(part);
 
         utterance = nextUtterance;
@@ -2235,8 +2235,9 @@ footer a:focus-visible {
         };
 
         nextUtterance.onend = function () {
-            if (activeSession !== session || isPaused) return;
+            if (activeSession !== session || !isReading || isPaused) return;
 
+            currentIndex++;
             utterance = null;
             window.setTimeout(function () {
                 speakNextChunk(activeSession);
@@ -2266,7 +2267,12 @@ footer a:focus-visible {
         if (isPaused && isReading) {
             isPaused = false;
             status.textContent = "အသံဖတ်ရှုမှုကို ဆက်လက်လုပ်ဆောင်နေပါသည်။";
-            speakNextChunk(session);
+            const resumeSession = session;
+            window.setTimeout(function () {
+                if (resumeSession === session && isReading && !isPaused) {
+                    speakNextChunk(resumeSession);
+                }
+            }, 300);
             return;
         }
 
@@ -2294,6 +2300,7 @@ footer a:focus-visible {
     pauseButton.addEventListener("click", function () {
         if (isReading && !isPaused) {
             isPaused = true;
+            session++;
             window.speechSynthesis.cancel();
             utterance = null;
             status.textContent = "အသံဖတ်ရှုမှုကို ခေတ္တရပ်ထားပါသည်။ ဆက်လက်ဖတ်ရှုရန် အသံဖတ်ရန် ခလုတ်ကို နှိပ်ပါ။";

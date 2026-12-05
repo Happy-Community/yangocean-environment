@@ -1051,7 +1051,7 @@ comparisonForm.addEventListener("submit", function(event) {
             return;
         }
 
-        const part = chunks[currentIndex++];
+        const part = chunks[currentIndex];
         const nextUtterance = new SpeechSynthesisUtterance(part);
 
         utterance = nextUtterance;
@@ -1065,8 +1065,9 @@ comparisonForm.addEventListener("submit", function(event) {
         };
 
         nextUtterance.onend = function () {
-            if (activeSession !== session || isPaused) return;
+            if (activeSession !== session || !isReading || isPaused) return;
 
+            currentIndex++;
             utterance = null;
             window.setTimeout(function () {
                 speakNextChunk(activeSession);
@@ -1096,7 +1097,12 @@ comparisonForm.addEventListener("submit", function(event) {
         if (isPaused && isReading) {
             isPaused = false;
 
-            speakNextChunk(session);
+            const resumeSession = session;
+            window.setTimeout(function () {
+                if (resumeSession === session && isReading && !isPaused) {
+                    speakNextChunk(resumeSession);
+                }
+            }, 300);
             return;
         }
 
@@ -1124,6 +1130,7 @@ comparisonForm.addEventListener("submit", function(event) {
     pauseButton.addEventListener("click", function () {
         if (isReading && !isPaused) {
             isPaused = true;
+            session++;
             window.speechSynthesis.cancel();
             utterance = null;
 

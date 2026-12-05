@@ -951,6 +951,7 @@ let readingChunks = [];
 let currentChunk = 0;
 let isReading = false;
 let isPaused = false;
+let session = 0;
 
 function prepareReadingChunks() {
     const main = document.getElementById("content-to-read");
@@ -989,8 +990,8 @@ function prepareReadingChunks() {
     return chunks;
 }
 
-function speakNextChunk() {
-    if (!isReading || isPaused) return;
+function speakNextChunk(activeSession) {
+    if (activeSession !== session || !isReading || isPaused) return;
 
     if (currentChunk >= readingChunks.length) {
         isReading = false;
@@ -1007,21 +1008,22 @@ function speakNextChunk() {
     utterance.pitch = 1;
 
     utterance.onend = function() {
+        if (activeSession !== session || !isReading || isPaused) return;
+
         currentChunk++;
-        if (isReading && !isPaused) {
-            setTimeout(speakNextChunk, 120);
-        }
+        setTimeout(function() {
+            speakNextChunk(activeSession);
+        }, 120);
     };
 
     utterance.onerror = function(event) {
+        if (activeSession !== session) return;
+
         if (
             event.error !== "canceled" &&
             event.error !== "interrupted"
         ) {
-            currentChunk++;
-            if (isReading && !isPaused) {
-                setTimeout(speakNextChunk, 120);
-            }
+            isReading = false;
         }
     };
 
@@ -1034,15 +1036,21 @@ readButton.addEventListener("click", function() {
         return;
     }
 
-    if (isPaused) {
+    if (isPaused && isReading) {
         isPaused = false;
-        isReading = true;
-        speakNextChunk();
+
+        const resumeSession = session;
+        setTimeout(function() {
+            if (resumeSession === session && isReading && !isPaused) {
+                speakNextChunk(resumeSession);
+            }
+        }, 300);
         return;
     }
 
     if (isReading) return;
 
+    session++;
     window.speechSynthesis.cancel();
 
     readingChunks = prepareReadingChunks();
@@ -1050,17 +1058,19 @@ readButton.addEventListener("click", function() {
     isReading = true;
     isPaused = false;
 
-    speakNextChunk();
+    speakNextChunk(session);
 });
 
 pauseButton.addEventListener("click", function() {
     if (!isReading || isPaused) return;
 
     isPaused = true;
+    session++;
     window.speechSynthesis.cancel();
 });
 
 stopButton.addEventListener("click", function() {
+    session++;
     isReading = false;
     isPaused = false;
     currentChunk = 0;
@@ -1072,6 +1082,7 @@ stopButton.addEventListener("click", function() {
 });
 
 window.addEventListener("pagehide", function() {
+    session++;
     isReading = false;
     isPaused = false;
 
@@ -1079,7 +1090,6 @@ window.addEventListener("pagehide", function() {
         window.speechSynthesis.cancel();
     }
 });
-
 </script>
 
 </body>

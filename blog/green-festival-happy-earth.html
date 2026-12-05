@@ -1828,6 +1828,7 @@ footer a:focus-visible {
     let currentIndex = 0;
     let session = 0;
     let isReading = false;
+    let isPaused = false;
 
     function getReadableChunks() {
         const copy = mainContent.cloneNode(true);
@@ -1872,7 +1873,7 @@ footer a:focus-visible {
     }
 
     function speakNext(mySession) {
-        if (mySession !== session || !isReading) return;
+        if (mySession !== session || !isReading || isPaused) return;
 
         if (currentIndex >= chunks.length) {
             isReading = false;
@@ -1892,7 +1893,7 @@ footer a:focus-visible {
         };
 
         part.onend = function () {
-            if (mySession !== session || !isReading) return;
+            if (mySession !== session || !isReading || isPaused) return;
             currentIndex++;
             setTimeout(function () {
                 speakNext(mySession);
@@ -1917,9 +1918,17 @@ footer a:focus-visible {
             return;
         }
 
-        if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
+        if (isPaused && isReading) {
+            isPaused = false;
+            const resumeSession = session;
+
             status.textContent = "Reading resumed.";
+
+            setTimeout(function () {
+                if (resumeSession === session && isReading && !isPaused) {
+                    speakNext(resumeSession);
+                }
+            }, 300);
             return;
         }
 
@@ -1945,10 +1954,10 @@ footer a:focus-visible {
     });
 
     pauseButton.addEventListener("click", function () {
-        if ("speechSynthesis" in window &&
-            window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
+        if (isReading && !isPaused) {
+            isPaused = true;
+            session++;
+            window.speechSynthesis.cancel();
             status.textContent = "Reading paused. Select Read Aloud to resume.";
         } else {
             status.textContent = "There is no active reading to pause.";
@@ -1958,6 +1967,7 @@ footer a:focus-visible {
     stopButton.addEventListener("click", function () {
         session++;
         isReading = false;
+        isPaused = false;
         currentIndex = 0;
         chunks = [];
 
@@ -1970,6 +1980,8 @@ footer a:focus-visible {
 
     window.addEventListener("beforeunload", function () {
         session++;
+        isReading = false;
+        isPaused = false;
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
