@@ -514,8 +514,7 @@ footer a {
 
         <div class="read-aloud-controls" aria-label="Read aloud controls">
             <button type="button" onclick="startReading()">🔊 Read Aloud</button>
-            <button type="button" onclick="pauseReading()">⏸ Pause</button>
-            <button type="button" onclick="resumeReading()">▶ Resume</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ Pause</button>
             <button type="button" onclick="stopReading()">⏹ Stop</button>
         </div>
         <p class="small-note">Listen to the main content of this page.</p>
@@ -756,9 +755,21 @@ document.getElementById("reflectionText").textContent =
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
-/* Read Aloud */
+/* Android-friendly Read Aloud */
 
+let readingChunks = [];
+let currentChunk = 0;
 let readingUtterance = null;
+let isReading = false;
+let isPaused = false;
+let readingSession = 0;
+
+function updatePauseResumeButton() {
+    const button = document.getElementById("pauseResumeButton");
+    if (button) {
+        button.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+    }
+}
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
@@ -766,7 +777,12 @@ function startReading() {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    if (isPaused && isReading) {
+        resumeReading();
+        return;
+    }
+
+    if (isReading) return;
 
     const page = document.getElementById("pageContent");
     const textToRead = page.innerText
@@ -775,30 +791,121 @@ function startReading() {
         .replace(/\s+/g, " ")
         .trim();
 
-    readingUtterance = new SpeechSynthesisUtterance(textToRead);
-    readingUtterance.lang = "en";
+    readingChunks = textToRead.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    currentChunk = 0;
+    isReading = true;
+    isPaused = false;
+    readingSession++;
+
+    updatePauseResumeButton();
+    window.speechSynthesis.cancel();
+
+    speakNextChunk(readingSession);
+}
+
+function speakNextChunk(activeSession) {
+    if (
+        activeSession !== readingSession ||
+        !isReading ||
+        isPaused
+    ) return;
+
+    if (currentChunk >= readingChunks.length) {
+        isReading = false;
+        isPaused = false;
+        readingUtterance = null;
+        updatePauseResumeButton();
+        return;
+    }
+
+    readingUtterance = new SpeechSynthesisUtterance(
+        readingChunks[currentChunk].trim()
+    );
+
+    readingUtterance.lang = "en-US";
     readingUtterance.rate = 0.95;
+
+    readingUtterance.onend = function () {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
+
+    readingUtterance.onerror = function (event) {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        if (event.error === "canceled" || event.error === "interrupted") {
+            return;
+        }
+
+        currentChunk++;
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
 
     window.speechSynthesis.speak(readingUtterance);
 }
 
 function pauseReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.pause();
-    }
+    if (!isReading || isPaused) return;
+
+    isPaused = true;
+    readingSession++;
+    window.speechSynthesis.cancel();
+    updatePauseResumeButton();
 }
 
 function resumeReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.resume();
+    if (!isReading || !isPaused) return;
+
+    isPaused = false;
+    updatePauseResumeButton();
+
+    const resumeSession = readingSession;
+
+    setTimeout(function () {
+        if (
+            resumeSession === readingSession &&
+            isReading &&
+            !isPaused
+        ) {
+            speakNextChunk(resumeSession);
+        }
+    }, 300);
+}
+
+function togglePauseResume() {
+    if (isPaused) {
+        resumeReading();
+    } else {
+        pauseReading();
     }
 }
 
 function stopReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        readingUtterance = null;
-    }
+    readingSession++;
+    window.speechSynthesis.cancel();
+
+    readingUtterance = null;
+    readingChunks = [];
+    currentChunk = 0;
+    isReading = false;
+    isPaused = false;
+
+    updatePauseResumeButton();
 }
 
 /* Close other navigation dropdowns when one is opened */

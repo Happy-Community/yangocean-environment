@@ -509,8 +509,7 @@ crossorigin="anonymous"></script>
 
         <div class="read-aloud-controls" aria-label="အသံဖတ်ခြင်း ထိန်းချုပ်မှုများ">
             <button type="button" onclick="startReading()">🔊 အသံဖတ်ရန်</button>
-            <button type="button" onclick="pauseReading()">⏸ ခေတ္တရပ်ရန်</button>
-            <button type="button" onclick="resumeReading()">▶ ပြန်ဖတ်ရန်</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()" data-pause-label="⏸ ခေတ္တရပ်ရန်" data-resume-label="▶ ပြန်ဖတ်ရန်">⏸ ခေတ္တရပ်ရန်</button>
             <button type="button" onclick="stopReading()">⏹ ရပ်ရန်</button>
         </div>
         <p class="small-note">ဤစာမျက်နှာ၏ အဓိကအကြောင်းအရာများကို နားထောင်နိုင်ပါသည်။</p>
@@ -768,7 +767,23 @@ document.getElementById("currentYear").textContent =
 
 /* အသံဖတ်ခြင်း */
 
+
+let readingChunks = [];
+let currentChunk = 0;
 let readingUtterance = null;
+let isReading = false;
+let isPaused = false;
+let readingSession = 0;
+
+function updatePauseResumeButton() {
+    const button = document.getElementById("pauseResumeButton");
+
+    if (button) {
+        button.textContent = isPaused
+            ? button.dataset.resumeLabel
+            : button.dataset.pauseLabel;
+    }
+}
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
@@ -776,39 +791,144 @@ function startReading() {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    if (isPaused && isReading) {
+        resumeReading();
+        return;
+    }
+
+    if (isReading) return;
 
     const page = document.getElementById("pageContent");
-    const textToRead = page.innerText
+    if (!page) return;
+
+    const pageCopy = page.cloneNode(true);
+    const controls = pageCopy.querySelector(".read-aloud-controls");
+
+    if (controls) controls.remove();
+
+    const textToRead = pageCopy.innerText
         .replace(/🔊|⏸|▶|⏹/g, "")
-        .replace(/အသံဖတ်ရန်|ပြန်ဖတ်ရန်|ခေတ္တရပ်ရန်|ရပ်ရန်/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
-    readingUtterance = new SpeechSynthesisUtterance(textToRead);
+    readingChunks =
+        textToRead.match(/[^.!?。！？။]+[.!?。！？။]+|[^.!?。！？။]+$/g) || [];
+
+    currentChunk = 0;
+    isReading = true;
+    isPaused = false;
+    readingSession++;
+
+    updatePauseResumeButton();
+    window.speechSynthesis.cancel();
+
+    speakNextChunk(readingSession);
+}
+
+function speakNextChunk(activeSession) {
+    if (
+        activeSession !== readingSession ||
+        !isReading ||
+        isPaused
+    ) return;
+
+    if (currentChunk >= readingChunks.length) {
+        isReading = false;
+        isPaused = false;
+        readingUtterance = null;
+        updatePauseResumeButton();
+        return;
+    }
+
+    readingUtterance = new SpeechSynthesisUtterance(
+        readingChunks[currentChunk].trim()
+    );
+
     readingUtterance.lang = "my-MM";
     readingUtterance.rate = 0.95;
+
+    readingUtterance.onend = function () {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
+
+    readingUtterance.onerror = function (event) {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        if (event.error === "canceled" || event.error === "interrupted") {
+            return;
+        }
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
 
     window.speechSynthesis.speak(readingUtterance);
 }
 
 function pauseReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.pause();
-    }
+    if (!isReading || isPaused) return;
+
+    isPaused = true;
+    readingSession++;
+    window.speechSynthesis.cancel();
+    updatePauseResumeButton();
 }
 
 function resumeReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.resume();
+    if (!isReading || !isPaused) return;
+
+    isPaused = false;
+    updatePauseResumeButton();
+
+    const resumeSession = readingSession;
+
+    setTimeout(function () {
+        if (
+            resumeSession === readingSession &&
+            isReading &&
+            !isPaused
+        ) {
+            speakNextChunk(resumeSession);
+        }
+    }, 300);
+}
+
+function togglePauseResume() {
+    if (isPaused) {
+        resumeReading();
+    } else {
+        pauseReading();
     }
 }
 
 function stopReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        readingUtterance = null;
-    }
+    readingSession++;
+    window.speechSynthesis.cancel();
+
+    readingUtterance = null;
+    readingChunks = [];
+    currentChunk = 0;
+    isReading = false;
+    isPaused = false;
+
+    updatePauseResumeButton();
 }
 
 /* မီနူးတစ်ခု ဖွင့်သောအခါ အခြား dropdown များကို ပိတ်ရန် */

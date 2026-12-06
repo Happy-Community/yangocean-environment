@@ -507,8 +507,7 @@ crossorigin="anonymous"></script>
 
         <div class="read-aloud-controls" aria-label="朗读控制">
             <button type="button" onclick="startReading()">🔊 朗读</button>
-            <button type="button" onclick="pauseReading()">⏸ 暂停</button>
-            <button type="button" onclick="resumeReading()">▶ 继续</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()" data-pause-label="⏸ 暂停" data-resume-label="▶ 继续">⏸ 暂停</button>
             <button type="button" onclick="stopReading()">⏹ 停止</button>
         </div>
         <p class="small-note">聆听本页面的主要内容。</p>
@@ -740,7 +739,23 @@ document.getElementById("currentYear").textContent =
 
 /* 朗读功能 */
 
+
+let readingChunks = [];
+let currentChunk = 0;
 let readingUtterance = null;
+let isReading = false;
+let isPaused = false;
+let readingSession = 0;
+
+function updatePauseResumeButton() {
+    const button = document.getElementById("pauseResumeButton");
+
+    if (button) {
+        button.textContent = isPaused
+            ? button.dataset.resumeLabel
+            : button.dataset.pauseLabel;
+    }
+}
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
@@ -748,39 +763,144 @@ function startReading() {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    if (isPaused && isReading) {
+        resumeReading();
+        return;
+    }
+
+    if (isReading) return;
 
     const page = document.getElementById("pageContent");
-    const textToRead = page.innerText
+    if (!page) return;
+
+    const pageCopy = page.cloneNode(true);
+    const controls = pageCopy.querySelector(".read-aloud-controls");
+
+    if (controls) controls.remove();
+
+    const textToRead = pageCopy.innerText
         .replace(/🔊|⏸|▶|⏹/g, "")
-        .replace(/朗读|继续|暂停|停止/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
-    readingUtterance = new SpeechSynthesisUtterance(textToRead);
+    readingChunks =
+        textToRead.match(/[^.!?。！？။]+[.!?。！？။]+|[^.!?。！？။]+$/g) || [];
+
+    currentChunk = 0;
+    isReading = true;
+    isPaused = false;
+    readingSession++;
+
+    updatePauseResumeButton();
+    window.speechSynthesis.cancel();
+
+    speakNextChunk(readingSession);
+}
+
+function speakNextChunk(activeSession) {
+    if (
+        activeSession !== readingSession ||
+        !isReading ||
+        isPaused
+    ) return;
+
+    if (currentChunk >= readingChunks.length) {
+        isReading = false;
+        isPaused = false;
+        readingUtterance = null;
+        updatePauseResumeButton();
+        return;
+    }
+
+    readingUtterance = new SpeechSynthesisUtterance(
+        readingChunks[currentChunk].trim()
+    );
+
     readingUtterance.lang = "zh-CN";
     readingUtterance.rate = 0.95;
+
+    readingUtterance.onend = function () {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
+
+    readingUtterance.onerror = function (event) {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        if (event.error === "canceled" || event.error === "interrupted") {
+            return;
+        }
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
 
     window.speechSynthesis.speak(readingUtterance);
 }
 
 function pauseReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.pause();
-    }
+    if (!isReading || isPaused) return;
+
+    isPaused = true;
+    readingSession++;
+    window.speechSynthesis.cancel();
+    updatePauseResumeButton();
 }
 
 function resumeReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.resume();
+    if (!isReading || !isPaused) return;
+
+    isPaused = false;
+    updatePauseResumeButton();
+
+    const resumeSession = readingSession;
+
+    setTimeout(function () {
+        if (
+            resumeSession === readingSession &&
+            isReading &&
+            !isPaused
+        ) {
+            speakNextChunk(resumeSession);
+        }
+    }, 300);
+}
+
+function togglePauseResume() {
+    if (isPaused) {
+        resumeReading();
+    } else {
+        pauseReading();
     }
 }
 
 function stopReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        readingUtterance = null;
-    }
+    readingSession++;
+    window.speechSynthesis.cancel();
+
+    readingUtterance = null;
+    readingChunks = [];
+    currentChunk = 0;
+    isReading = false;
+    isPaused = false;
+
+    updatePauseResumeButton();
 }
 
 /* 打开一个导航菜单时，自动关闭其他菜单 */

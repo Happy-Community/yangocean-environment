@@ -508,8 +508,7 @@ crossorigin="anonymous"></script>
 
         <div class="read-aloud-controls" aria-label="Commandes de lecture à voix haute">
             <button type="button" onclick="startReading()">🔊 Lire à voix haute</button>
-            <button type="button" onclick="pauseReading()">⏸ Pause</button>
-            <button type="button" onclick="resumeReading()">▶ Reprendre</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()" data-pause-label="⏸ Pause" data-resume-label="▶ Reprendre">⏸ Pause</button>
             <button type="button" onclick="stopReading()">⏹ Arrêter</button>
         </div>
         <p class="small-note">Écoutez le contenu principal de cette page.</p>
@@ -754,7 +753,23 @@ document.getElementById("currentYear").textContent =
 
 /* Lecture à voix haute */
 
+
+let readingChunks = [];
+let currentChunk = 0;
 let readingUtterance = null;
+let isReading = false;
+let isPaused = false;
+let readingSession = 0;
+
+function updatePauseResumeButton() {
+    const button = document.getElementById("pauseResumeButton");
+
+    if (button) {
+        button.textContent = isPaused
+            ? button.dataset.resumeLabel
+            : button.dataset.pauseLabel;
+    }
+}
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
@@ -762,39 +777,144 @@ function startReading() {
         return;
     }
 
-    window.speechSynthesis.cancel();
+    if (isPaused && isReading) {
+        resumeReading();
+        return;
+    }
+
+    if (isReading) return;
 
     const page = document.getElementById("pageContent");
-    const textToRead = page.innerText
+    if (!page) return;
+
+    const pageCopy = page.cloneNode(true);
+    const controls = pageCopy.querySelector(".read-aloud-controls");
+
+    if (controls) controls.remove();
+
+    const textToRead = pageCopy.innerText
         .replace(/🔊|⏸|▶|⏹/g, "")
-        .replace(/Lire à voix haute|Reprendre|Pause|Arrêter/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
-    readingUtterance = new SpeechSynthesisUtterance(textToRead);
+    readingChunks =
+        textToRead.match(/[^.!?。！？။]+[.!?。！？။]+|[^.!?。！？။]+$/g) || [];
+
+    currentChunk = 0;
+    isReading = true;
+    isPaused = false;
+    readingSession++;
+
+    updatePauseResumeButton();
+    window.speechSynthesis.cancel();
+
+    speakNextChunk(readingSession);
+}
+
+function speakNextChunk(activeSession) {
+    if (
+        activeSession !== readingSession ||
+        !isReading ||
+        isPaused
+    ) return;
+
+    if (currentChunk >= readingChunks.length) {
+        isReading = false;
+        isPaused = false;
+        readingUtterance = null;
+        updatePauseResumeButton();
+        return;
+    }
+
+    readingUtterance = new SpeechSynthesisUtterance(
+        readingChunks[currentChunk].trim()
+    );
+
     readingUtterance.lang = "fr-FR";
     readingUtterance.rate = 0.95;
+
+    readingUtterance.onend = function () {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
+
+    readingUtterance.onerror = function (event) {
+        if (
+            activeSession !== readingSession ||
+            !isReading ||
+            isPaused
+        ) return;
+
+        if (event.error === "canceled" || event.error === "interrupted") {
+            return;
+        }
+
+        currentChunk++;
+
+        setTimeout(function () {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
 
     window.speechSynthesis.speak(readingUtterance);
 }
 
 function pauseReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.pause();
-    }
+    if (!isReading || isPaused) return;
+
+    isPaused = true;
+    readingSession++;
+    window.speechSynthesis.cancel();
+    updatePauseResumeButton();
 }
 
 function resumeReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.resume();
+    if (!isReading || !isPaused) return;
+
+    isPaused = false;
+    updatePauseResumeButton();
+
+    const resumeSession = readingSession;
+
+    setTimeout(function () {
+        if (
+            resumeSession === readingSession &&
+            isReading &&
+            !isPaused
+        ) {
+            speakNextChunk(resumeSession);
+        }
+    }, 300);
+}
+
+function togglePauseResume() {
+    if (isPaused) {
+        resumeReading();
+    } else {
+        pauseReading();
     }
 }
 
 function stopReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        readingUtterance = null;
-    }
+    readingSession++;
+    window.speechSynthesis.cancel();
+
+    readingUtterance = null;
+    readingChunks = [];
+    currentChunk = 0;
+    isReading = false;
+    isPaused = false;
+
+    updatePauseResumeButton();
 }
 
 /* Fermer les autres menus déroulants lorsqu’un menu est ouvert */
