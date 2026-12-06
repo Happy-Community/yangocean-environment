@@ -1443,20 +1443,18 @@ function togglePauseResume() {
 
     if (!isPaused) {
         isPaused = true;
-        readingSession++;
-        window.speechSynthesis.cancel();
+        window.speechSynthesis.pause();
 
         document.getElementById("readingStatus").textContent = "朗读已暂停。";
         updateReadingControls();
     } else {
         isPaused = false;
+        window.speechSynthesis.resume();
+
         document.getElementById("readingStatus").textContent = "继续朗读。";
         updateReadingControls();
-
-        speakNextChunk(readingSession);
     }
 }
-
 function stopReading() {
     readingSession++;
 
