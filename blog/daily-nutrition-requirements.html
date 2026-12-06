@@ -1353,7 +1353,7 @@ document.getElementById("currentYear").textContent =
     let isPaused = false;
 
     function getPageText() {
-        const source = document.getElementById("article-content");
+        const source = document.querySelector(".article-content");
         if (!source) return "";
 
         const clone = source.cloneNode(true);
