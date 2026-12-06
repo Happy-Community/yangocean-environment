@@ -535,10 +535,9 @@ crossorigin="anonymous"></script>
         </p>
 
         <div class="read-aloud-controls" aria-label="朗读控制">
-            <button type="button" onclick="startReading()">🔊 朗读</button>
-            <button type="button" onclick="pauseReading()">⏸ 暂停</button>
-            <button type="button" onclick="resumeReading()">▶ 继续</button>
-            <button type="button" onclick="stopReading()">⏹ 停止</button>
+            <button type="button" id="readAloudButton" onclick="startReading()">🔊 朗读</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ 暂停</button>
+            <button type="button" id="stopReadingButton" onclick="stopReading()">⏹ 停止</button>
         </div>
 
         <p class="small-note">
@@ -1299,6 +1298,8 @@ let speechChunks = [];
 let currentChunk = 0;
 let readingSession = 0;
 let selectedVoice = null;
+let isReading = false;
+let isPaused = false;
 
 function getPageText() {
     const article = document.querySelector(".article-content");
@@ -1353,12 +1354,28 @@ function splitText(text, maxLength = 220) {
     return chunks;
 }
 
+
+function updateReadingControls() {
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+
+    if (!readButton || !pauseButton || !stopButton) return;
+
+    readButton.disabled = isReading;
+    pauseButton.disabled = !isReading;
+    stopButton.disabled = !isReading;
+    pauseButton.textContent = isPaused ? "▶ 继续" : "⏸ 暂停";
+}
+
 function speakNextChunk(session) {
-    if (session !== readingSession) return;
+    if (session !== readingSession || isPaused) return;
 
     if (currentChunk >= speechChunks.length) {
-        document.getElementById("readingStatus").textContent =
-            "朗读结束。";
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "朗读结束。";
+        updateReadingControls();
         return;
     }
 
@@ -1370,13 +1387,10 @@ function speakNextChunk(session) {
     utterance.rate = 0.95;
     utterance.pitch = 1;
 
-    if (selectedVoice) {
-        utterance.voice = selectedVoice;
-    }
+    if (selectedVoice) utterance.voice = selectedVoice;
 
     utterance.onend = function () {
-        if (session !== readingSession) return;
-
+        if (session !== readingSession || isPaused) return;
         currentChunk++;
         speakNextChunk(session);
     };
@@ -1386,8 +1400,10 @@ function speakNextChunk(session) {
 
         if (event.error !== "canceled" &&
             event.error !== "interrupted") {
-            document.getElementById("readingStatus").textContent =
-                "朗读无法继续，请重试。";
+            isReading = false;
+            isPaused = false;
+            document.getElementById("readingStatus").textContent = "朗读无法继续，请重试。";
+            updateReadingControls();
         }
     };
 
@@ -1396,8 +1412,7 @@ function speakNextChunk(session) {
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
-        document.getElementById("readingStatus").textContent =
-            "抱歉，您的浏览器不支持朗读功能。";
+        document.getElementById("readingStatus").textContent = "抱歉，您的浏览器不支持朗读功能。";
         return;
     }
 
@@ -1408,54 +1423,55 @@ function startReading() {
     currentChunk = 0;
     selectedVoice = chooseVoice();
 
-    document.getElementById("readingStatus").textContent =
-        "正在朗读文章……";
+    if (!speechChunks.length) {
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "未找到可朗读的内容。";
+        updateReadingControls();
+        return;
+    }
 
+    isReading = true;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "正在朗读文章……";
+    updateReadingControls();
     speakNextChunk(readingSession);
 }
 
-function pauseReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.speaking) {
+function togglePauseResume() {
+    if (!("speechSynthesis" in window) || !isReading) return;
 
-        window.speechSynthesis.pause();
+    if (!isPaused) {
+        isPaused = true;
+        readingSession++;
+        window.speechSynthesis.cancel();
 
-        document.getElementById("readingStatus").textContent =
-            "朗读已暂停。";
-    }
-}
-
-function resumeReading() {
-    if (!("speechSynthesis" in window)) return;
-
-    if (window.speechSynthesis.paused) {
-
-        window.speechSynthesis.resume();
-
-        document.getElementById("readingStatus").textContent =
-            "继续朗读。";
-
-    } else if (speechChunks.length &&
-               currentChunk < speechChunks.length &&
-               !window.speechSynthesis.speaking) {
+        document.getElementById("readingStatus").textContent = "朗读已暂停。";
+        updateReadingControls();
+    } else {
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "继续朗读。";
+        updateReadingControls();
 
         speakNextChunk(readingSession);
-
-    } else if (!speechChunks.length) {
-
-        startReading();
     }
 }
 
 function stopReading() {
+    readingSession++;
+
     if ("speechSynthesis" in window) {
-        readingSession++;
         window.speechSynthesis.cancel();
     }
 
-    document.getElementById("readingStatus").textContent =
-        "朗读已停止。";
+    isReading = false;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "朗读已停止。";
+    updateReadingControls();
 }
+
+
+updateReadingControls();
 
 if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = function () {

@@ -539,10 +539,9 @@ crossorigin="anonymous"></script>
         </p>
 
         <div class="read-aloud-controls" aria-label="အသံဖြင့် ဖတ်ပြရန် ထိန်းချုပ်မှုများ">
-            <button type="button" onclick="startReading()">🔊 အသံဖြင့် ဖတ်ပြရန်</button>
-            <button type="button" onclick="pauseReading()">⏸ ခေတ္တရပ်ရန်</button>
-            <button type="button" onclick="resumeReading()">▶ ပြန်လည်ဖတ်ရန်</button>
-            <button type="button" onclick="stopReading()">⏹ ရပ်ရန်</button>
+            <button type="button" id="readAloudButton" onclick="startReading()">🔊 အသံဖြင့် ဖတ်ပြရန်</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ ခေတ္တရပ်ရန်</button>
+            <button type="button" id="stopReadingButton" onclick="stopReading()">⏹ ရပ်ရန်</button>
         </div>
 
         <p class="small-note">
@@ -1508,6 +1507,8 @@ let speechChunks = [];
 let currentChunk = 0;
 let readingSession = 0;
 let selectedVoice = null;
+let isReading = false;
+let isPaused = false;
 
 function getPageText() {
     const article = document.querySelector(".article-content");
@@ -1560,12 +1561,28 @@ function splitText(text, maxLength = 220) {
     return chunks;
 }
 
+
+function updateReadingControls() {
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+
+    if (!readButton || !pauseButton || !stopButton) return;
+
+    readButton.disabled = isReading;
+    pauseButton.disabled = !isReading;
+    stopButton.disabled = !isReading;
+    pauseButton.textContent = isPaused ? "▶ ပြန်လည်ဖတ်ရန်" : "⏸ ခေတ္တရပ်ရန်";
+}
+
 function speakNextChunk(session) {
-    if (session !== readingSession) return;
+    if (session !== readingSession || isPaused) return;
 
     if (currentChunk >= speechChunks.length) {
-        document.getElementById("readingStatus").textContent =
-            "ဖတ်ပြခြင်း ပြီးဆုံးပါပြီ။";
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "ဖတ်ပြခြင်း ပြီးဆုံးပါပြီ။";
+        updateReadingControls();
         return;
     }
 
@@ -1577,13 +1594,10 @@ function speakNextChunk(session) {
     utterance.rate = 0.95;
     utterance.pitch = 1;
 
-    if (selectedVoice) {
-        utterance.voice = selectedVoice;
-    }
+    if (selectedVoice) utterance.voice = selectedVoice;
 
     utterance.onend = function () {
-        if (session !== readingSession) return;
-
+        if (session !== readingSession || isPaused) return;
         currentChunk++;
         speakNextChunk(session);
     };
@@ -1593,8 +1607,10 @@ function speakNextChunk(session) {
 
         if (event.error !== "canceled" &&
             event.error !== "interrupted") {
-            document.getElementById("readingStatus").textContent =
-                "အသံဖြင့် ဖတ်ပြခြင်း ဆက်လက်မလုပ်ဆောင်နိုင်ပါ။ ထပ်မံကြိုးစားပါ။";
+            isReading = false;
+            isPaused = false;
+            document.getElementById("readingStatus").textContent = "အသံဖြင့် ဖတ်ပြခြင်း ဆက်လက်မလုပ်ဆောင်နိုင်ပါ။ ထပ်မံကြိုးစားပါ။";
+            updateReadingControls();
         }
     };
 
@@ -1603,8 +1619,7 @@ function speakNextChunk(session) {
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
-        document.getElementById("readingStatus").textContent =
-            "သင့်ဘရောက်ဇာသည် အသံဖြင့် ဖတ်ပြခြင်းကို မထောက်ပံ့ပါ။";
+        document.getElementById("readingStatus").textContent = "သင့်ဘရောက်ဇာသည် အသံဖြင့် ဖတ်ပြခြင်းကို မထောက်ပံ့ပါ။";
         return;
     }
 
@@ -1615,54 +1630,55 @@ function startReading() {
     currentChunk = 0;
     selectedVoice = chooseVoice();
 
-    document.getElementById("readingStatus").textContent =
-        "ဆောင်းပါးကို အသံဖြင့် ဖတ်ပြနေပါသည်...";
+    if (!speechChunks.length) {
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "ဖတ်ပြနိုင်သော အကြောင်းအရာ မတွေ့ပါ။";
+        updateReadingControls();
+        return;
+    }
 
+    isReading = true;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "ဆောင်းပါးကို အသံဖြင့် ဖတ်ပြနေပါသည်...";
+    updateReadingControls();
     speakNextChunk(readingSession);
 }
 
-function pauseReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.speaking) {
+function togglePauseResume() {
+    if (!("speechSynthesis" in window) || !isReading) return;
 
-        window.speechSynthesis.pause();
+    if (!isPaused) {
+        isPaused = true;
+        readingSession++;
+        window.speechSynthesis.cancel();
 
-        document.getElementById("readingStatus").textContent =
-            "ဖတ်ပြခြင်းကို ခေတ္တရပ်ထားပါသည်။";
-    }
-}
-
-function resumeReading() {
-    if (!("speechSynthesis" in window)) return;
-
-    if (window.speechSynthesis.paused) {
-
-        window.speechSynthesis.resume();
-
-        document.getElementById("readingStatus").textContent =
-            "ဖတ်ပြခြင်းကို ပြန်လည်စတင်ပါပြီ။";
-
-    } else if (speechChunks.length &&
-               currentChunk < speechChunks.length &&
-               !window.speechSynthesis.speaking) {
+        document.getElementById("readingStatus").textContent = "ဖတ်ပြခြင်းကို ခေတ္တရပ်ထားပါသည်။";
+        updateReadingControls();
+    } else {
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "ဖတ်ပြခြင်းကို ပြန်လည်စတင်ပါပြီ။";
+        updateReadingControls();
 
         speakNextChunk(readingSession);
-
-    } else if (!speechChunks.length) {
-
-        startReading();
     }
 }
 
 function stopReading() {
+    readingSession++;
+
     if ("speechSynthesis" in window) {
-        readingSession++;
         window.speechSynthesis.cancel();
     }
 
-    document.getElementById("readingStatus").textContent =
-        "ဖတ်ပြခြင်းကို ရပ်လိုက်ပါပြီ။";
+    isReading = false;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "ဖတ်ပြခြင်းကို ရပ်လိုက်ပါပြီ။";
+    updateReadingControls();
 }
+
+
+updateReadingControls();
 
 if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = function () {

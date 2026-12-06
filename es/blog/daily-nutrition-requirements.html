@@ -535,10 +535,9 @@ crossorigin="anonymous"></script>
         </p>
 
         <div class="read-aloud-controls" aria-label="Controles de lectura en voz alta">
-            <button type="button" onclick="startReading()">🔊 Leer en Voz Alta</button>
-            <button type="button" onclick="pauseReading()">⏸ Pausar</button>
-            <button type="button" onclick="resumeReading()">▶ Reanudar</button>
-            <button type="button" onclick="stopReading()">⏹ Detener</button>
+            <button type="button" id="readAloudButton" onclick="startReading()">🔊 Leer en Voz Alta</button>
+            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ Pausar</button>
+            <button type="button" id="stopReadingButton" onclick="stopReading()">⏹ Detener</button>
         </div>
 
         <p class="small-note">
@@ -1365,6 +1364,8 @@ let speechChunks = [];
 let currentChunk = 0;
 let readingSession = 0;
 let selectedVoice = null;
+let isReading = false;
+let isPaused = false;
 
 function getPageText() {
     const article = document.querySelector(".article-content");
@@ -1419,12 +1420,28 @@ function splitText(text, maxLength = 220) {
     return chunks;
 }
 
+
+function updateReadingControls() {
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+
+    if (!readButton || !pauseButton || !stopButton) return;
+
+    readButton.disabled = isReading;
+    pauseButton.disabled = !isReading;
+    stopButton.disabled = !isReading;
+    pauseButton.textContent = isPaused ? "▶ Reanudar" : "⏸ Pausar";
+}
+
 function speakNextChunk(session) {
-    if (session !== readingSession) return;
+    if (session !== readingSession || isPaused) return;
 
     if (currentChunk >= speechChunks.length) {
-        document.getElementById("readingStatus").textContent =
-            "La lectura ha terminado.";
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "La lectura ha terminado.";
+        updateReadingControls();
         return;
     }
 
@@ -1436,13 +1453,10 @@ function speakNextChunk(session) {
     utterance.rate = 0.95;
     utterance.pitch = 1;
 
-    if (selectedVoice) {
-        utterance.voice = selectedVoice;
-    }
+    if (selectedVoice) utterance.voice = selectedVoice;
 
     utterance.onend = function () {
-        if (session !== readingSession) return;
-
+        if (session !== readingSession || isPaused) return;
         currentChunk++;
         speakNextChunk(session);
     };
@@ -1452,8 +1466,10 @@ function speakNextChunk(session) {
 
         if (event.error !== "canceled" &&
             event.error !== "interrupted") {
-            document.getElementById("readingStatus").textContent =
-                "La lectura no pudo continuar. Por favor, inténtalo de nuevo.";
+            isReading = false;
+            isPaused = false;
+            document.getElementById("readingStatus").textContent = "La lectura no pudo continuar. Por favor, inténtalo de nuevo.";
+            updateReadingControls();
         }
     };
 
@@ -1462,8 +1478,7 @@ function speakNextChunk(session) {
 
 function startReading() {
     if (!("speechSynthesis" in window)) {
-        document.getElementById("readingStatus").textContent =
-            "Lo sentimos, tu navegador no admite la lectura en voz alta.";
+        document.getElementById("readingStatus").textContent = "Lo sentimos, tu navegador no admite la lectura en voz alta.";
         return;
     }
 
@@ -1474,54 +1489,55 @@ function startReading() {
     currentChunk = 0;
     selectedVoice = chooseVoice();
 
-    document.getElementById("readingStatus").textContent =
-        "Leyendo el artículo en voz alta...";
+    if (!speechChunks.length) {
+        isReading = false;
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "No se encontró contenido para leer.";
+        updateReadingControls();
+        return;
+    }
 
+    isReading = true;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "Leyendo el artículo en voz alta...";
+    updateReadingControls();
     speakNextChunk(readingSession);
 }
 
-function pauseReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.speaking) {
+function togglePauseResume() {
+    if (!("speechSynthesis" in window) || !isReading) return;
 
-        window.speechSynthesis.pause();
+    if (!isPaused) {
+        isPaused = true;
+        readingSession++;
+        window.speechSynthesis.cancel();
 
-        document.getElementById("readingStatus").textContent =
-            "Lectura pausada.";
-    }
-}
-
-function resumeReading() {
-    if (!("speechSynthesis" in window)) return;
-
-    if (window.speechSynthesis.paused) {
-
-        window.speechSynthesis.resume();
-
-        document.getElementById("readingStatus").textContent =
-            "Lectura reanudada.";
-
-    } else if (speechChunks.length &&
-               currentChunk < speechChunks.length &&
-               !window.speechSynthesis.speaking) {
+        document.getElementById("readingStatus").textContent = "Lectura pausada.";
+        updateReadingControls();
+    } else {
+        isPaused = false;
+        document.getElementById("readingStatus").textContent = "Lectura reanudada.";
+        updateReadingControls();
 
         speakNextChunk(readingSession);
-
-    } else if (!speechChunks.length) {
-
-        startReading();
     }
 }
 
 function stopReading() {
+    readingSession++;
+
     if ("speechSynthesis" in window) {
-        readingSession++;
         window.speechSynthesis.cancel();
     }
 
-    document.getElementById("readingStatus").textContent =
-        "Lectura detenida.";
+    isReading = false;
+    isPaused = false;
+    document.getElementById("readingStatus").textContent = "Lectura detenida.";
+    updateReadingControls();
 }
+
+
+updateReadingControls();
 
 if ("speechSynthesis" in window) {
     window.speechSynthesis.onvoiceschanged = function () {
