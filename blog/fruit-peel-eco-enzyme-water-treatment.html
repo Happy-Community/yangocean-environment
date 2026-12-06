@@ -293,15 +293,13 @@ crossorigin="anonymous"></script>
         </p>
     </section>
 
-    <div class="read-aloud">
-        <button type="button" class="tts-btn"
-                onclick="startReading()">🔊 Read Aloud</button>
-
-        <button type="button" class="tts-btn"
-                onclick="pauseReading()">⏸ Pause</button>
-
-        <button type="button" class="tts-btn"
-                onclick="stopReading()">⏹ Stop</button>
+    <div class="read-aloud" aria-label="Read aloud controls">
+        <button type="button" class="tts-btn" id="readAloudButton">🔊 Read Aloud</button>
+        <button type="button" class="tts-btn" id="pauseResumeButton" disabled>⏸ Pause</button>
+        <button type="button" class="tts-btn" id="stopReadingButton" disabled>⏹ Stop</button>
+        <p id="readAloudStatus" role="status" aria-live="polite">
+            Select Read Aloud to listen to this article.
+        </p>
     </div>
 
     <section class="section">
@@ -711,79 +709,227 @@ crossorigin="anonymous"></script>
 </footer>
 
 <script>
-let speechQueue = [];
-let currentIndex = 0;
 
-function getReadingText() {
-    const content = document.getElementById("content-to-read");
+(function () {
+    "use strict";
 
-    if (!content) {
-        return [];
-    }
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readAloudStatus");
+    const mainContent = document.getElementById("content-to-read");
 
-    const elements = content.querySelectorAll(
-        "h1, h2, h3, p, li"
-    );
-
-    return Array.from(elements)
-        .map(function(element) {
-            return element.innerText.trim();
-        })
-        .filter(Boolean);
-}
-
-function startReading() {
-    if (!("speechSynthesis" in window)) {
-        alert("Read Aloud is not supported by this browser.");
+    if (!readButton || !pauseButton || !stopButton || !status || !mainContent) {
         return;
     }
 
-    if (speechSynthesis.paused) {
-        speechSynthesis.resume();
-        return;
+    const synth = window.speechSynthesis;
+    let chunks = [];
+    let currentIndex = 0;
+    let isReading = false;
+    let isPaused = false;
+    let session = 0;
+
+    function updateButtons() {
+        readButton.disabled = isReading;
+        pauseButton.disabled = !isReading;
+        stopButton.disabled = !isReading;
+
+        pauseButton.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
     }
 
-    speechSynthesis.cancel();
-    speechQueue = getReadingText();
-    currentIndex = 0;
-    speakNext();
-}
-
-function speakNext() {
-    if (currentIndex >= speechQueue.length) {
-        return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(
-        speechQueue[currentIndex]
-    );
-
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-    utterance.lang = "en-US";
-
-    utterance.onend = function() {
-        currentIndex++;
-        speakNext();
-    };
-
-    speechSynthesis.speak(utterance);
-}
-
-function pauseReading() {
-    if ("speechSynthesis" in window && speechSynthesis.speaking) {
-        speechSynthesis.pause();
-    }
-}
-
-function stopReading() {
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-        speechQueue = [];
+    function reset(message) {
+        isReading = false;
+        isPaused = false;
+        chunks = [];
         currentIndex = 0;
+
+        readButton.disabled = false;
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
+        pauseButton.textContent = "⏸ Pause";
+
+        status.textContent = message;
     }
-}
+
+    function splitLongText(text, limit) {
+        const words = text.split(/\s+/);
+        const result = [];
+        let part = "";
+
+        words.forEach(function (word) {
+            const candidate = part ? part + " " + word : word;
+
+            if (candidate.length > limit && part) {
+                result.push(part);
+                part = word;
+            } else {
+                part = candidate;
+            }
+        });
+
+        if (part) result.push(part);
+        return result;
+    }
+
+    function getText() {
+        // Wellness page intentionally reads its article and reflection.
+        const article = document.getElementById("readAloudText");
+        const reflection = document.getElementById("reflectionText");
+
+        if (article && reflection) {
+            return (article.innerText || article.textContent || "") +
+                ". " + (reflection.innerText || reflection.textContent || "");
+        }
+
+        const copy = mainContent.cloneNode(true);
+
+        copy.querySelectorAll(
+            "script, style, img, nav, footer, " +
+            ".read-aloud, .read-aloud-container, " +
+            "#readAloudStatus, #readStatus"
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        return copy.innerText || copy.textContent || "";
+    }
+
+    function prepareChunks() {
+        const text = getText().replace(/\s+/g, " ").trim();
+        if (!text) return [];
+
+        const sentences =
+            text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [text];
+
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            const clean = sentence.trim();
+            if (clean) {
+                result.push.apply(result, splitLongText(clean, 200));
+            }
+        });
+
+        return result;
+    }
+
+    function speakNext(activeSession) {
+        if (activeSession !== session || !isReading || isPaused) return;
+
+        if (currentIndex >= chunks.length) {
+            session++;
+            reset("Finished reading the page.");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(chunks[currentIndex]);
+
+        utterance.lang = "en-US";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onstart = function () {
+            if (activeSession !== session || isPaused) return;
+
+            status.textContent =
+                "Reading aloud (" + (currentIndex + 1) +
+                " of " + chunks.length + ").";
+        };
+
+        utterance.onend = function () {
+            if (activeSession !== session || !isReading || isPaused) return;
+
+            currentIndex++;
+            speakNext(activeSession);
+        };
+
+        utterance.onerror = function (event) {
+            if (activeSession !== session) return;
+
+            if (event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
+            }
+
+            session++;
+            synth.cancel();
+            reset("Speech error: " + event.error +
+                ". Please try Read Aloud again.");
+        };
+
+        synth.speak(utterance);
+    }
+
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window) ||
+            !("SpeechSynthesisUtterance" in window)) {
+            status.textContent =
+                "Read Aloud is not supported by this browser.";
+            return;
+        }
+
+        session++;
+        synth.cancel();
+
+        chunks = prepareChunks();
+        currentIndex = 0;
+
+        if (!chunks.length) {
+            reset("There is no page text available to read.");
+            return;
+        }
+
+        isReading = true;
+        isPaused = false;
+        updateButtons();
+
+        status.textContent = "Starting Read Aloud…";
+
+        // Start directly from the user's tap for mobile compatibility.
+        speakNext(session);
+    });
+
+    pauseButton.addEventListener("click", function () {
+        if (!isReading) return;
+
+        if (!isPaused) {
+            isPaused = true;
+
+            // Cancel the active utterance but retain its index.
+            // Resume will replay the interrupted chunk.
+            synth.cancel();
+
+            pauseButton.textContent = "▶ Resume";
+            status.textContent =
+                "Reading paused. Select Resume to continue.";
+        } else {
+            isPaused = false;
+            pauseButton.textContent = "⏸ Pause";
+            status.textContent = "Resuming reading…";
+
+            // Do not use speechSynthesis.resume(); it can be unreliable
+            // on some Android browser/device combinations.
+            speakNext(session);
+        }
+    });
+
+    stopButton.addEventListener("click", function () {
+        session++;
+        synth.cancel();
+        reset("Reading stopped.");
+    });
+
+    pauseButton.disabled = true;
+    stopButton.disabled = true;
+
+    window.addEventListener("pagehide", function () {
+        session++;
+        synth.cancel();
+    });
+})();
+
 </script>
 
 </body>

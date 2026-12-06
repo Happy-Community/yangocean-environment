@@ -448,13 +448,11 @@ button:focus-visible {
 </section>
 
 <div class="read-aloud-container" aria-label="Read aloud controls">
-    <button type="button" onclick="startReading()">🔊 Read Aloud</button>
-    <button type="button" onclick="pauseReading()">⏸ Pause</button>
-    <button type="button" onclick="resumeReading()">▶ Resume</button>
-    <button type="button" onclick="stopReading()">⏹ Stop</button>
+    <button type="button" id="readAloudButton">🔊 Read Aloud</button>
+    <button type="button" id="pauseResumeButton" disabled>⏸ Pause</button>
+    <button type="button" id="stopReadingButton" disabled>⏹ Stop</button>
 </div>
-
-<p id="readStatus" aria-live="polite">
+<p id="readAloudStatus" role="status" aria-live="polite">
     Select Read Aloud to listen to the page.
 </p>
 
@@ -1685,130 +1683,227 @@ button:focus-visible {
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
-let speechQueue = [];
-let speechIndex = 0;
-let isPaused = false;
-let readingSession = 0;
 
-function getReadAloudText() {
-    const container = document.getElementById("content-to-read");
-    if (!container) return [];
 
-    return Array.from(
-        container.querySelectorAll("h1, h2, h3, p, li, blockquote")
-    )
-    .map(function(element) {
-        return element.innerText.trim();
-    })
-    .filter(function(text) {
-        return text.length > 0;
+(function () {
+    "use strict";
+
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readAloudStatus");
+    const mainContent = document.getElementById("content-to-read");
+
+    if (!readButton || !pauseButton || !stopButton || !status || !mainContent) {
+        return;
+    }
+
+    const synth = window.speechSynthesis;
+    let chunks = [];
+    let currentIndex = 0;
+    let isReading = false;
+    let isPaused = false;
+    let session = 0;
+
+    function updateButtons() {
+        readButton.disabled = isReading;
+        pauseButton.disabled = !isReading;
+        stopButton.disabled = !isReading;
+
+        pauseButton.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+    }
+
+    function reset(message) {
+        isReading = false;
+        isPaused = false;
+        chunks = [];
+        currentIndex = 0;
+
+        readButton.disabled = false;
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
+        pauseButton.textContent = "⏸ Pause";
+
+        status.textContent = message;
+    }
+
+    function splitLongText(text, limit) {
+        const words = text.split(/\s+/);
+        const result = [];
+        let part = "";
+
+        words.forEach(function (word) {
+            const candidate = part ? part + " " + word : word;
+
+            if (candidate.length > limit && part) {
+                result.push(part);
+                part = word;
+            } else {
+                part = candidate;
+            }
+        });
+
+        if (part) result.push(part);
+        return result;
+    }
+
+    function getText() {
+        // Wellness page intentionally reads its article and reflection.
+        const article = document.getElementById("readAloudText");
+        const reflection = document.getElementById("reflectionText");
+
+        if (article && reflection) {
+            return (article.innerText || article.textContent || "") +
+                ". " + (reflection.innerText || reflection.textContent || "");
+        }
+
+        const copy = mainContent.cloneNode(true);
+
+        copy.querySelectorAll(
+            "script, style, img, nav, footer, " +
+            ".read-aloud, .read-aloud-container, " +
+            "#readAloudStatus, #readStatus"
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        return copy.innerText || copy.textContent || "";
+    }
+
+    function prepareChunks() {
+        const text = getText().replace(/\s+/g, " ").trim();
+        if (!text) return [];
+
+        const sentences =
+            text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [text];
+
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            const clean = sentence.trim();
+            if (clean) {
+                result.push.apply(result, splitLongText(clean, 200));
+            }
+        });
+
+        return result;
+    }
+
+    function speakNext(activeSession) {
+        if (activeSession !== session || !isReading || isPaused) return;
+
+        if (currentIndex >= chunks.length) {
+            session++;
+            reset("Finished reading the page.");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(chunks[currentIndex]);
+
+        utterance.lang = "en-US";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onstart = function () {
+            if (activeSession !== session || isPaused) return;
+
+            status.textContent =
+                "Reading aloud (" + (currentIndex + 1) +
+                " of " + chunks.length + ").";
+        };
+
+        utterance.onend = function () {
+            if (activeSession !== session || !isReading || isPaused) return;
+
+            currentIndex++;
+            speakNext(activeSession);
+        };
+
+        utterance.onerror = function (event) {
+            if (activeSession !== session) return;
+
+            if (event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
+            }
+
+            session++;
+            synth.cancel();
+            reset("Speech error: " + event.error +
+                ". Please try Read Aloud again.");
+        };
+
+        synth.speak(utterance);
+    }
+
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window) ||
+            !("SpeechSynthesisUtterance" in window)) {
+            status.textContent =
+                "Read Aloud is not supported by this browser.";
+            return;
+        }
+
+        session++;
+        synth.cancel();
+
+        chunks = prepareChunks();
+        currentIndex = 0;
+
+        if (!chunks.length) {
+            reset("There is no page text available to read.");
+            return;
+        }
+
+        isReading = true;
+        isPaused = false;
+        updateButtons();
+
+        status.textContent = "Starting Read Aloud…";
+
+        // Start directly from the user's tap for mobile compatibility.
+        speakNext(session);
     });
-}
 
-function startReading() {
-    if (!("speechSynthesis" in window)) {
-        document.getElementById("readStatus").textContent =
-            "Sorry, your browser does not support Read Aloud.";
-        return;
-    }
+    pauseButton.addEventListener("click", function () {
+        if (!isReading) return;
 
-    readingSession++;
-    speechSynthesis.cancel();
+        if (!isPaused) {
+            isPaused = true;
 
-    speechQueue = getReadAloudText();
-    speechIndex = 0;
-    isPaused = false;
+            // Cancel the active utterance but retain its index.
+            // Resume will replay the interrupted chunk.
+            synth.cancel();
 
-    document.getElementById("readStatus").textContent =
-        "Reading aloud…";
+            pauseButton.textContent = "▶ Resume";
+            status.textContent =
+                "Reading paused. Select Resume to continue.";
+        } else {
+            isPaused = false;
+            pauseButton.textContent = "⏸ Pause";
+            status.textContent = "Resuming reading…";
 
-    readNext(readingSession);
-}
+            // Do not use speechSynthesis.resume(); it can be unreliable
+            // on some Android browser/device combinations.
+            speakNext(session);
+        }
+    });
 
-function readNext(session) {
-    if (session !== readingSession || isPaused) return;
+    stopButton.addEventListener("click", function () {
+        session++;
+        synth.cancel();
+        reset("Reading stopped.");
+    });
 
-    if (speechIndex >= speechQueue.length) {
-        document.getElementById("readStatus").textContent =
-            "Reading completed. Thank you for reflecting with Yangocean.";
-        return;
-    }
+    pauseButton.disabled = true;
+    stopButton.disabled = true;
 
-    const utterance = new SpeechSynthesisUtterance(
-        speechQueue[speechIndex]
-    );
-
-    utterance.lang = "en";
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-
-    utterance.onend = function() {
-        if (session !== readingSession) return;
-        speechIndex++;
-        readNext(session);
-    };
-
-    utterance.onerror = function(event) {
-        if (session !== readingSession) return;
-
-        if (event.error === "canceled" ||
-            event.error === "interrupted") return;
-
-        speechIndex++;
-        readNext(session);
-    };
-
-    speechSynthesis.speak(utterance);
-}
-
-function pauseReading() {
-    if ("speechSynthesis" in window &&
-        speechSynthesis.speaking) {
-        isPaused = true;
-        speechSynthesis.pause();
-
-        document.getElementById("readStatus").textContent =
-            "Reading paused.";
-    }
-}
-
-function resumeReading() {
-    if (!("speechSynthesis" in window)) return;
-
-    if (speechSynthesis.paused) {
-        isPaused = false;
-        speechSynthesis.resume();
-
-        document.getElementById("readStatus").textContent =
-            "Reading resumed.";
-    } else if (isPaused) {
-        isPaused = false;
-        readNext(readingSession);
-    } else if (!speechSynthesis.speaking) {
-        startReading();
-    }
-}
-
-function stopReading() {
-    readingSession++;
-
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-    }
-
-    speechQueue = [];
-    speechIndex = 0;
-    isPaused = false;
-
-    document.getElementById("readStatus").textContent =
-        "Reading stopped.";
-}
-
-window.addEventListener("pagehide", function() {
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-    }
-});
+    window.addEventListener("pagehide", function () {
+        session++;
+        synth.cancel();
+    });
+})();
 </script>
 
 </body>
