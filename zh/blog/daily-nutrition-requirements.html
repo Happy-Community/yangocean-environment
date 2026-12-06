@@ -1438,6 +1438,17 @@ function startReading() {
     speakNextChunk(readingSession);
 }
 
+window.debugChineseReading = function () {
+    console.log({
+        currentChunk: currentChunk,
+        totalChunks: speechChunks.length,
+        currentText: speechChunks[currentChunk],
+        isPaused: isPaused,
+        isReading: isReading,
+        readingSession: readingSession
+    });
+};
+
 function togglePauseResume() {
     if (!("speechSynthesis" in window) || !isReading) return;
 
