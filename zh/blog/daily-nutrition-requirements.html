@@ -1443,18 +1443,25 @@ function togglePauseResume() {
 
     if (!isPaused) {
         isPaused = true;
-        window.speechSynthesis.pause();
+        readingSession++;
+        window.speechSynthesis.cancel();
 
         document.getElementById("readingStatus").textContent = "朗读已暂停。";
         updateReadingControls();
     } else {
         isPaused = false;
-        window.speechSynthesis.resume();
+        const resumeSession = readingSession;
 
         document.getElementById("readingStatus").textContent = "继续朗读。";
         updateReadingControls();
+
+        setTimeout(function () {
+            if (resumeSession !== readingSession || isPaused || !isReading) return;
+            speakNextChunk(resumeSession);
+        }, 200);
     }
 }
+
 function stopReading() {
     readingSession++;
 
