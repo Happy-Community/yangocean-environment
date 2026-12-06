@@ -1302,14 +1302,26 @@ let isReading = false;
 let isPaused = false;
 
 function getPageText() {
+    const hero = document.querySelector(".hero");
     const article = document.querySelector(".article-content");
-    const clone = article.cloneNode(true);
 
-    clone.querySelectorAll(
+    const heroClone = hero.cloneNode(true);
+    const articleClone = article.cloneNode(true);
+
+    heroClone.querySelectorAll(
+        ".read-aloud-controls, #readingStatus, .small-note, script, style"
+    ).forEach(element => element.remove());
+
+    articleClone.querySelectorAll(
         "script, style"
     ).forEach(element => element.remove());
 
-    return clone.innerText.replace(/\s+/g, " ").trim();
+    const heroText = heroClone.innerText || heroClone.textContent;
+    const articleText = articleClone.innerText || articleClone.textContent;
+
+    return `${heroText} ${articleText}`
+        .replace(/\s+/g, " ")
+        .trim();
 }
 
 function chooseVoice() {
