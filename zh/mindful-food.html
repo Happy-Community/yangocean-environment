@@ -542,10 +542,9 @@ crossorigin="anonymous"></script>
         </p>
 
         <div class="read-aloud-controls" aria-label="朗读控制">
-            <button type="button" onclick="startReading()">🔊 朗读</button>
-            <button type="button" onclick="pauseReading()">⏸ 暂停</button>
-            <button type="button" onclick="resumeReading()">▶ 继续</button>
-            <button type="button" onclick="stopReading()">⏹ 停止</button>
+            <button type="button" id="readAloudButton">🔊 朗读</button>
+            <button type="button" id="pauseResumeButton" disabled>⏸ 暂停</button>
+            <button type="button" id="stopReadingButton">⏹ 停止</button>
         </div>
 
         <p class="small-note">
@@ -906,164 +905,195 @@ document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
 /* Read Aloud */
+(function () {
+    const synth = window.speechSynthesis;
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readingStatus");
 
-let speechChunks = [];
-let currentChunk = 0;
-let readingSession = 0;
-let selectedVoice = null;
+    let speechChunks = [];
+    let currentChunk = 0;
+    let readingSession = 0;
+    let selectedVoice = null;
+    let isReading = false;
+    let isPaused = false;
 
-function getPageText() {
-    const page = document.getElementById("pageContent");
-    const clone = page.cloneNode(true);
+    function getPageText() {
+        const page = document.getElementById("pageContent");
+        if (!page) return "";
 
-    clone.querySelectorAll(
-        ".read-aloud-controls, iframe, script, style, #readingStatus"
-    ).forEach(element => element.remove());
+        const clone = page.cloneNode(true);
+        clone.querySelectorAll(
+            ".read-aloud-controls, iframe, script, style, #readingStatus"
+        ).forEach(element => element.remove());
 
-    return clone.innerText.replace(/\s+/g, " ").trim();
-}
-
-function chooseVoice() {
-    if (!("speechSynthesis" in window)) {
-        return null;
+        return clone.innerText.replace(/\s+/g, " ").trim();
     }
 
-    const voices = window.speechSynthesis.getVoices();
+    function chooseVoice() {
+        if (!("speechSynthesis" in window)) return null;
 
-    return voices.find(voice =>
-        voice.lang && voice.lang.toLowerCase() === "zh-cn"
-    ) || voices.find(voice =>
-        voice.lang && voice.lang.toLowerCase().startsWith("zh")
-    ) || null;
-}
+        const voices = synth.getVoices();
+        const preferred = ["zh-cn"];
 
-function splitText(text, maxLength = 220) {
-    const sentences = text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [text];
-    const chunks = [];
-    let current = "";
+        return voices.find(voice =>
+            voice.lang && preferred.includes(voice.lang.toLowerCase())
+        ) || voices.find(voice =>
+            voice.lang && voice.lang.toLowerCase().startsWith("zh")
+        ) || null;
+    }
 
-    sentences.forEach(sentence => {
-        const part = sentence.trim();
+    function splitText(text, maxLength = 220) {
+        const sentences = text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [text];
+        const chunks = [];
+        let current = "";
 
-        if (!part) return;
+        sentences.forEach(sentence => {
+            const part = sentence.trim();
+            if (!part) return;
 
-        if ((current + " " + part).trim().length > maxLength && current) {
-            chunks.push(current.trim());
-            current = part;
+            if ((current + " " + part).trim().length > maxLength && current) {
+                chunks.push(current.trim());
+                current = part;
+            } else {
+                current = (current + " " + part).trim();
+            }
+        });
+
+        if (current) chunks.push(current);
+        return chunks;
+    }
+
+    function updatePauseButton() {
+        pauseButton.textContent = isPaused ? "▶ 继续" : "⏸ 暂停";
+        pauseButton.setAttribute(
+            "aria-label",
+            isPaused ? "继续朗读" : "暂停朗读"
+        );
+    }
+
+    function speakNextChunk(session) {
+        if (session !== readingSession || !isReading || isPaused) return;
+
+        if (currentChunk >= speechChunks.length) {
+            isReading = false;
+            isPaused = false;
+            pauseButton.disabled = true;
+            updatePauseButton();
+            status.textContent = "朗读已完成。";
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            speechChunks[currentChunk]
+        );
+
+        utterance.lang = selectedVoice ? selectedVoice.lang : "zh-CN";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+
+        if (selectedVoice) utterance.voice = selectedVoice;
+
+        utterance.onend = function () {
+            if (session !== readingSession || !isReading || isPaused) return;
+            currentChunk++;
+            speakNextChunk(session);
+        };
+
+        utterance.onerror = function (event) {
+            if (session !== readingSession) return;
+
+            if (event.error !== "canceled" &&
+                event.error !== "interrupted") {
+                isReading = false;
+                pauseButton.disabled = true;
+                status.textContent = "朗读无法继续，请重试。";
+            }
+        };
+
+        synth.speak(utterance);
+    }
+
+    readButton.addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+            status.textContent = "您的浏览器不支持语音朗读。";
+            return;
+        }
+
+        readingSession++;
+        synth.cancel();
+
+        const pageText = getPageText();
+        if (!pageText) {
+            speechChunks = [];
+            currentChunk = 0;
+            isReading = false;
+            isPaused = false;
+            pauseButton.disabled = true;
+            status.textContent = "没有可朗读的内容。";
+            updatePauseButton();
+            return;
+        }
+
+        speechChunks = splitText(pageText);
+        currentChunk = 0;
+        selectedVoice = chooseVoice();
+        isReading = true;
+        isPaused = false;
+
+        pauseButton.disabled = false;
+        updatePauseButton();
+        status.textContent = "正在朗读页面内容...";
+
+        speakNextChunk(readingSession);
+    });
+
+    pauseButton.addEventListener("click", function () {
+        if (!isReading) return;
+
+        if (!isPaused) {
+            isPaused = true;
+            synth.cancel();
+            updatePauseButton();
+            status.textContent = "朗读已暂停。";
         } else {
-            current = (current + " " + part).trim();
+            isPaused = false;
+            updatePauseButton();
+            status.textContent = "正在继续朗读...";
+
+            const session = readingSession;
+            setTimeout(function () {
+                speakNextChunk(session);
+            }, 100);
         }
     });
 
-    if (current) {
-        chunks.push(current);
-    }
-
-    return chunks;
-}
-
-function speakNextChunk(session) {
-    if (session !== readingSession) return;
-
-    if (currentChunk >= speechChunks.length) {
-        document.getElementById("readingStatus").textContent =
-            "朗读已完成。";
-        return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(
-        speechChunks[currentChunk]
-    );
-
-    utterance.lang = selectedVoice ? selectedVoice.lang : "zh-CN";
-    utterance.rate = 0.95;
-    utterance.pitch = 1;
-
-    if (selectedVoice) {
-        utterance.voice = selectedVoice;
-    }
-
-    utterance.onend = function () {
-        if (session !== readingSession) return;
-        currentChunk++;
-        speakNextChunk(session);
-    };
-
-    utterance.onerror = function (event) {
-        if (session !== readingSession) return;
-
-        if (event.error !== "canceled" &&
-            event.error !== "interrupted") {
-            document.getElementById("readingStatus").textContent =
-                "朗读无法继续，请重试。";
-        }
-    };
-
-    window.speechSynthesis.speak(utterance);
-}
-
-function startReading() {
-    if (!("speechSynthesis" in window)) {
-        document.getElementById("readingStatus").textContent =
-            "抱歉，您的浏览器不支持朗读功能。";
-        return;
-    }
-
-    readingSession++;
-    window.speechSynthesis.cancel();
-
-    speechChunks = splitText(getPageText());
-    currentChunk = 0;
-    selectedVoice = chooseVoice();
-
-    document.getElementById("readingStatus").textContent =
-        "正在朗读页面内容...";
-
-    speakNextChunk(readingSession);
-}
-
-function pauseReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.speaking) {
-        window.speechSynthesis.pause();
-
-        document.getElementById("readingStatus").textContent =
-            "朗读已暂停。";
-    }
-}
-
-function resumeReading() {
-    if (!("speechSynthesis" in window)) return;
-
-    if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-
-        document.getElementById("readingStatus").textContent =
-            "朗读已继续。";
-    } else if (speechChunks.length &&
-               currentChunk < speechChunks.length &&
-               !window.speechSynthesis.speaking) {
-        speakNextChunk(readingSession);
-    } else if (!speechChunks.length) {
-        startReading();
-    }
-}
-
-function stopReading() {
-    if ("speechSynthesis" in window) {
+    stopButton.addEventListener("click", function () {
         readingSession++;
-        window.speechSynthesis.cancel();
-    }
+        synth.cancel();
 
-    document.getElementById("readingStatus").textContent =
-        "朗读已停止。";
-}
+        speechChunks = [];
+        currentChunk = 0;
+        isReading = false;
+        isPaused = false;
 
-if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = function () {
+        pauseButton.disabled = true;
+        updatePauseButton();
+        status.textContent = "朗读已停止。";
+    });
+
+    pauseButton.disabled = true;
+    updatePauseButton();
+
+    if ("speechSynthesis" in window) {
+        synth.onvoiceschanged = function () {
+            selectedVoice = chooseVoice();
+        };
         selectedVoice = chooseVoice();
-    };
-}
+    }
+})();
+
 
 /* Close other navigation dropdowns when one is opened */
 
