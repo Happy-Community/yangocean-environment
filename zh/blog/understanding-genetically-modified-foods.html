@@ -552,31 +552,91 @@ crossorigin="anonymous"></script>
 document.getElementById("current-year").textContent =
     new Date().getFullYear();
 
+
+let gmfReadingChunks = [];
+let gmfCurrentChunk = 0;
+let gmfPaused = false;
+let gmfSession = 0;
+
+function gmfSpeakCurrent(session) {
+    if (session !== gmfSession || gmfPaused) return;
+
+    if (gmfCurrentChunk >= gmfReadingChunks.length) {
+        gmfReadingChunks = [];
+        return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(
+        gmfReadingChunks[gmfCurrentChunk]
+    );
+
+    utterance.lang = "zh-CN";
+    utterance.rate = 0.9;
+
+    utterance.onend = function () {
+        if (session !== gmfSession || gmfPaused) return;
+        gmfCurrentChunk++;
+        gmfSpeakCurrent(session);
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
 function startReading() {
     if (!("speechSynthesis" in window)) {
         alert("抱歉，您的浏览器不支持语音朗读功能。");
         return;
     }
 
+    if (gmfPaused) {
+        resumeReading();
+        return;
+    }
+
     window.speechSynthesis.cancel();
+    gmfSession++;
 
     const article = document.getElementById("article-content");
-    const text = article.innerText;
-    const utterance = new SpeechSynthesisUtterance(text);
+    const text = article.innerText.trim();
 
-    utterance.lang = "zh-CN";
-    utterance.rate = 0.9;
+    const sentences = text.match(/[^。！？；]+[。！？；]?/g) || [];
+    gmfReadingChunks = [];
 
-    window.speechSynthesis.speak(utterance);
+    sentences.forEach(sentence => {
+        const chars = Array.from(sentence.trim());
+        for (let i = 0; i < chars.length; i += 120) {
+            const chunk = chars.slice(i, i + 120).join("");
+            if (chunk.trim()) gmfReadingChunks.push(chunk);
+        }
+    });
+
+    gmfCurrentChunk = 0;
+    gmfPaused = false;
+    gmfSpeakCurrent(gmfSession);
 }
 
 function pauseReading() {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.pause();
-    }
+    if (!gmfReadingChunks.length || gmfPaused) return;
+
+    gmfPaused = true;
+    gmfSession++;
+    window.speechSynthesis.cancel();
+}
+
+function resumeReading() {
+    if (!gmfPaused || !gmfReadingChunks.length) return;
+
+    gmfPaused = false;
+    gmfSession++;
+    gmfSpeakCurrent(gmfSession);
 }
 
 function stopReading() {
+    gmfSession++;
+    gmfPaused = false;
+    gmfReadingChunks = [];
+    gmfCurrentChunk = 0;
+
     if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
     }
