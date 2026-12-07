@@ -854,13 +854,102 @@ footer.footer a:hover {
 
     if (!readButton || !stopButton || !status || !mainContent) return;
 
-    let readingFinished = false;
+    let chunks = [];
+    let currentChunk = 0;
+    let isReading = false;
+    let isPaused = false;
+    let nextTimer = null;
+
+    function prepareChunks() {
+        const copy = mainContent.cloneNode(true);
+
+        copy.querySelectorAll(
+            "script, style, .read-aloud, #readAloudStatus"
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        const text = (copy.innerText || copy.textContent || "")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const sentences =
+            text.match(/[^。！？.!?]+[。！？.!?]+|[^。！？.!?]+$/g) || [];
+
+        const result = [];
+
+        sentences.forEach(function (sentence) {
+            let part = sentence.trim();
+
+            while (part.length > 120) {
+                result.push(part.slice(0, 120));
+                part = part.slice(120);
+            }
+
+            if (part) result.push(part);
+        });
+
+        return result;
+    }
 
     function resetReadAloud(message) {
         readButton.textContent = "🔊 朗读";
-        status.textContent = message ||
-            "点击“朗读”，即可聆听本页面的主要内容。";
-        readingFinished = false;
+        status.textContent = message;
+        isReading = false;
+        isPaused = false;
+        chunks = [];
+        currentChunk = 0;
+    }
+
+    function speakNextChunk() {
+        if (!isReading || isPaused) return;
+
+        if (currentChunk >= chunks.length) {
+            resetReadAloud("页面内容已朗读完毕。");
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            chunks[currentChunk]
+        );
+
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+        utterance.lang = "zh-CN";
+
+        utterance.onstart = function () {
+            if (isReading && !isPaused) {
+                readButton.textContent = "⏸ 暂停";
+                status.textContent =
+                    "正在为你朗读本页面（第 " +
+                    (currentChunk + 1) + " 段，共 " +
+                    chunks.length + " 段）。";
+            }
+        };
+
+        utterance.onend = function () {
+            if (!isReading || isPaused) return;
+
+            currentChunk++;
+
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
+                speakNextChunk();
+            }, 120);
+        };
+
+        utterance.onerror = function (event) {
+            if (
+                !isReading ||
+                isPaused ||
+                event.error === "canceled" ||
+                event.error === "interrupted"
+            ) return;
+
+            resetReadAloud("朗读未能完成，请再试一次。");
+        };
+
+        window.speechSynthesis.speak(utterance);
     }
 
     readButton.addEventListener("click", function () {
@@ -869,75 +958,66 @@ footer.footer a:hover {
             return;
         }
 
-        if (window.speechSynthesis.speaking &&
-            !window.speechSynthesis.paused) {
-            window.speechSynthesis.pause();
+        if (isReading && !isPaused) {
+            isPaused = true;
+
+            if (nextTimer !== null) {
+                window.clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
+            if (window.speechSynthesis.speaking) {
+                currentChunk++;
+                window.speechSynthesis.cancel();
+            }
+
             readButton.textContent = "▶ 继续朗读";
             status.textContent = "朗读已暂停。点击“继续朗读”即可继续。";
             return;
         }
 
-        if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
+        if (isReading && isPaused) {
+            isPaused = false;
             readButton.textContent = "⏸ 暂停";
             status.textContent = "已继续朗读。";
-            return;
-        }
-
-        const contentCopy = mainContent.cloneNode(true);
-
-        contentCopy.querySelectorAll(
-            "script, style, .read-aloud, #readAloudStatus"
-        ).forEach(function (element) {
-            element.remove();
-        });
-
-        const textToRead = contentCopy.innerText ||
-            contentCopy.textContent || "";
-
-        if (!textToRead.trim()) {
-            status.textContent = "目前没有可供朗读的内容。";
+            speakNextChunk();
             return;
         }
 
         window.speechSynthesis.cancel();
 
-        const utterance = new SpeechSynthesisUtterance(textToRead);
-        utterance.rate = 0.95;
-        utterance.pitch = 1;
-        utterance.lang = "zh-CN";
+        chunks = prepareChunks();
+        currentChunk = 0;
 
-        utterance.onstart = function () {
-            readingFinished = false;
-            readButton.textContent = "⏸ 暂停";
-            status.textContent = "正在为你朗读本页面。";
-        };
+        if (chunks.length === 0) {
+            status.textContent = "目前没有可供朗读的内容。";
+            return;
+        }
 
-        utterance.onend = function () {
-            readingFinished = true;
-            resetReadAloud("页面内容已朗读完毕。");
-        };
-
-        utterance.onerror = function (event) {
-            if (event.error !== "canceled" &&
-                event.error !== "interrupted") {
-                status.textContent =
-                    "朗读未能完成，请再试一次。";
-            }
-            resetReadAloud(status.textContent);
-        };
-
-        window.speechSynthesis.speak(utterance);
+        isReading = true;
+        isPaused = false;
+        status.textContent = "开始朗读。";
+        speakNextChunk();
     });
 
     stopButton.addEventListener("click", function () {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
+
         resetReadAloud("朗读已停止。");
     });
 
     window.addEventListener("beforeunload", function () {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+        }
+
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }

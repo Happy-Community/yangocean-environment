@@ -1165,6 +1165,10 @@ footer a:focus-visible {
             nextTimer = null;
         }
 
+        if (speech.speaking) {
+            currentIndex++;
+        }
+
         speech.cancel();
         status.textContent = messages.paused;
     });
