@@ -966,76 +966,157 @@ document.getElementById("current-year").textContent =
    文章朗读功能
 ===================================== */
 
+
+let speechChunks = [];
+let currentChunk = 0;
+let isReading = false;
+let isPaused = false;
+let speechSession = 0;
 let speechUtterance = null;
 
-function startReading() {
+function getReadingChunks() {
+    const article = document.getElementById("content-to-read");
+    if (!article) return [];
 
+    const copy = article.cloneNode(true);
+
+    copy.querySelectorAll(
+        ".read-aloud, script, style, button, input, select, textarea"
+    ).forEach(function(element) {
+        element.remove();
+    });
+
+    const text = copy.innerText || copy.textContent || "";
+    const sentences = text.match(/[^.!?。！？；;]+[.!?。！？；;]?/gu) || [text];
+    const chunks = [];
+
+    sentences.forEach(function(sentence) {
+        let remaining = sentence.trim();
+
+        while (Array.from(remaining).length > 120) {
+            const chars = Array.from(remaining);
+            let cut = 120;
+
+            for (let i = 119; i > 60; i--) {
+                if (/\s/.test(chars[i])) {
+                    cut = i;
+                    break;
+                }
+            }
+
+            chunks.push(chars.slice(0, cut).join("").trim());
+            remaining = chars.slice(cut).join("").trim();
+        }
+
+        if (remaining) chunks.push(remaining);
+    });
+
+    return chunks;
+}
+
+function speakNextChunk(activeSession) {
+    if (activeSession !== speechSession || isPaused || !isReading) return;
+
+    if (currentChunk >= speechChunks.length) {
+        isReading = false;
+        isPaused = false;
+        speechUtterance = null;
+        return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(speechChunks[currentChunk]);
+    speechUtterance = utterance;
+    utterance.lang = "zh-CN";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+
+    utterance.onend = function() {
+        if (activeSession !== speechSession || isPaused || !isReading) return;
+
+        currentChunk++;
+        speechUtterance = null;
+
+        setTimeout(function() {
+            speakNextChunk(activeSession);
+        }, 120);
+    };
+
+    utterance.onerror = function(event) {
+        if (activeSession !== speechSession) return;
+
+        speechUtterance = null;
+
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+            isReading = false;
+            isPaused = false;
+        }
+    };
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function startReading() {
     if (!("speechSynthesis" in window)) {
         alert("抱歉，您的浏览器不支持文章朗读功能。");
         return;
     }
 
-    if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
+    if (isPaused && isReading) {
+        isPaused = false;
+        const activeSession = speechSession;
+
+        setTimeout(function() {
+            if (activeSession === speechSession && isReading && !isPaused) {
+                speakNextChunk(activeSession);
+            }
+        }, 250);
+
         return;
     }
 
-    if (window.speechSynthesis.speaking) {
-        return;
-    }
+    if (isReading) return;
 
-    const article = document.getElementById("content-to-read");
-    const copy = article.cloneNode(true);
+    window.speechSynthesis.cancel();
 
-    copy.querySelectorAll(".read-aloud").forEach(function(element) {
-        element.remove();
-    });
+    speechChunks = getReadingChunks();
+    currentChunk = 0;
+    isPaused = false;
 
-    const text = copy.innerText || copy.textContent;
+    if (!speechChunks.length) return;
 
-    speechUtterance = new SpeechSynthesisUtterance(text);
-    speechUtterance.lang = "zh-CN";
-    speechUtterance.rate = 0.95;
-
-    window.speechSynthesis.speak(speechUtterance);
+    speechSession++;
+    isReading = true;
+    speakNextChunk(speechSession);
 }
-
 
 function pauseReading() {
+    if (!isReading || isPaused) return;
 
-    if (!("speechSynthesis" in window)) {
-        return;
+    isPaused = true;
+    speechSession++;
+
+    if (window.speechSynthesis.speaking && speechUtterance) {
+        currentChunk++;
     }
 
-    if (window.speechSynthesis.speaking &&
-        !window.speechSynthesis.paused) {
-
-        window.speechSynthesis.pause();
-
-    } else if (window.speechSynthesis.paused) {
-
-        window.speechSynthesis.resume();
-
-    }
-}
-
-
-function stopReading() {
-
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
-
+    window.speechSynthesis.cancel();
     speechUtterance = null;
 }
 
+function stopReading() {
+    speechSession++;
+    window.speechSynthesis.cancel();
+
+    speechChunks = [];
+    currentChunk = 0;
+    speechUtterance = null;
+    isPaused = false;
+    isReading = false;
+}
 
 window.addEventListener("beforeunload", function() {
-
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-    }
-
+    speechSession++;
+    window.speechSynthesis.cancel();
 });
 
 </script>
