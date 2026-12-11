@@ -597,6 +597,7 @@ main {
                 <a href="/zh/apps.html#duidui-fit">🏃 DuiDui Fit</a>
             </span>
         </span>
+        <a href="/zh/search.html">搜索</a>
     </nav>
 </header>
 
@@ -1512,6 +1513,7 @@ main {
     let isReading = false;
     let isPaused = false;
     let runId = 0;
+    let nextTimer = null;
 
     function setButton(label) {
         readButton.textContent = label;
@@ -1538,7 +1540,7 @@ main {
             const part = sentence.trim();
             if (!part) return;
 
-            if ((current + " " + part).trim().length > 180 && current) {
+            if ((current + " " + part).trim().length > 120 && current) {
                 result.push(current.trim());
                 current = part;
             } else {
@@ -1603,7 +1605,10 @@ main {
             if (activeRunId !== runId) return;
 
             chunkIndex += 1;
-            speakNext(activeRunId);
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
+                speakNext(activeRunId);
+            }, 120);
         };
 
         utterance.onerror = function (event) {
@@ -1624,8 +1629,18 @@ main {
 
     readButton.addEventListener("click", function () {
         if (isReading && !isPaused) {
-            synth.pause();
             isPaused = true;
+
+            if (nextTimer !== null) {
+                window.clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
+            if (synth.speaking) {
+                chunkIndex += 1;
+                synth.cancel();
+            }
+
             setButton("▶ 继续");
             status.textContent = "朗读已暂停。点击“继续”即可接着聆听。";
             return;
@@ -1633,15 +1648,21 @@ main {
 
         if (isReading && isPaused) {
             isPaused = false;
-            synth.resume();
             setButton("⏸ 暂停");
             status.textContent = "正在朗读……";
 
-            if (!synth.speaking && chunkIndex < chunks.length) {
-                speakNext(runId);
-            }
+            const activeRunId = runId;
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
+                speakNext(activeRunId);
+            }, 120);
 
             return;
+        }
+
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
         }
 
         synth.cancel();
@@ -1667,6 +1688,11 @@ main {
     });
 
     stopButton.addEventListener("click", function () {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         runId += 1;
         synth.cancel();
         finishReading("朗读已停止。");
@@ -1681,6 +1707,10 @@ main {
     synth.getVoices();
 
     window.addEventListener("pagehide", function () {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
         runId += 1;
         synth.cancel();
     });
@@ -1689,4 +1719,3 @@ main {
 
 </body>
 </html>
-        <a href="/zh/search.html">搜索</a>

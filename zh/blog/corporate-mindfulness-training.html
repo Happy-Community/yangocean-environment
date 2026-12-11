@@ -170,9 +170,12 @@ crossorigin="anonymous"></script>
 <main>
 
     <div class="read-aloud">
-        <button type="button" onclick="startReading()">
-            🔊 朗读
-        </button>
+        <button type="button" id="readAloudButton">🔊 朗读</button>
+        <button type="button" id="pauseResumeButton" disabled>⏸ 暂停</button>
+        <button type="button" id="stopReadingButton" disabled>⏹ 停止</button>
+        <p id="readingStatus" role="status" aria-live="polite">
+            点击“朗读”即可聆听本页面内容。
+        </p>
     </div>
 
     <section class="hero">
@@ -361,48 +364,208 @@ crossorigin="anonymous"></script>
     </p>
 </footer>
 
+
 <script>
-function startReading() {
+(function () {
+    if (!("speechSynthesis" in window)) return;
 
-    if (!("speechSynthesis" in window)) {
-        alert("抱歉，您的浏览器不支持朗读功能。");
-        return;
+    const synth = window.speechSynthesis;
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readingStatus");
+
+    let speechChunks = [];
+    let currentChunk = 0;
+    let isReading = false;
+    let isPaused = false;
+    let speechSession = 0;
+    let speechUtterance = null;
+    let nextTimer = null;
+
+    function setStatus(message) {
+        if (status) status.textContent = message;
     }
 
-    // 如果朗读正在进行或暂停，则停止朗读。
-    if (window.speechSynthesis.speaking ||
-        window.speechSynthesis.paused) {
+    function getReadingChunks() {
+        const article = document.querySelector("main");
+        if (!article) return [];
 
-        window.speechSynthesis.cancel();
-        return;
+        const copy = article.cloneNode(true);
+
+        copy.querySelectorAll(
+            ".read-aloud, script, style, button, input, select, textarea, iframe"
+        ).forEach(function(element) {
+            element.remove();
+        });
+
+        const text = copy.innerText || copy.textContent || "";
+        const sentences = text.match(/[^.!?。！？；;]+[.!?。！？；;]?/gu) || [text];
+        const chunks = [];
+
+        sentences.forEach(function(sentence) {
+            let remaining = sentence.trim();
+
+            while (Array.from(remaining).length > 120) {
+                const chars = Array.from(remaining);
+                let cut = 120;
+
+                for (let i = 119; i > 60; i--) {
+                    if (/\s/.test(chars[i])) {
+                        cut = i;
+                        break;
+                    }
+                }
+
+                chunks.push(chars.slice(0, cut).join("").trim());
+                remaining = chars.slice(cut).join("").trim();
+            }
+
+            if (remaining) chunks.push(remaining);
+        });
+
+        return chunks;
     }
 
-    const mainContent = document.querySelector("main");
-    const clone = mainContent.cloneNode(true);
-
-    // 从朗读内容中移除朗读按钮。
-    const readAloudButton = clone.querySelector(".read-aloud");
-
-    if (readAloudButton) {
-        readAloudButton.remove();
+    function finishReading(message) {
+        isReading = false;
+        isPaused = false;
+        speechUtterance = null;
+        readButton.textContent = "🔊 朗读";
+        pauseButton.textContent = "⏸ 暂停";
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
+        setStatus(message);
     }
 
-    const speechUtterance =
-        new SpeechSynthesisUtterance(clone.innerText);
+    function speakNextChunk(activeSession) {
+        if (activeSession !== speechSession || isPaused || !isReading) return;
 
-    speechUtterance.lang = "zh-CN";
-    speechUtterance.rate = 0.95;
+        if (currentChunk >= speechChunks.length) {
+            finishReading("朗读已完成。");
+            return;
+        }
 
-    window.speechSynthesis.speak(speechUtterance);
-}
+        const utterance = new SpeechSynthesisUtterance(speechChunks[currentChunk]);
+        speechUtterance = utterance;
+        utterance.lang = "zh-CN";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
 
-// 访客离开页面时停止朗读。
-window.addEventListener("beforeunload", function () {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+        utterance.onend = function() {
+            if (activeSession !== speechSession || isPaused || !isReading) return;
+
+            currentChunk++;
+            speechUtterance = null;
+
+            nextTimer = window.setTimeout(function() {
+                nextTimer = null;
+                speakNextChunk(activeSession);
+            }, 120);
+        };
+
+        utterance.onerror = function(event) {
+            if (activeSession !== speechSession) return;
+
+            speechUtterance = null;
+
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+                finishReading("朗读遇到问题，请重新尝试。");
+            }
+        };
+
+        synth.speak(utterance);
     }
-});
+
+    readButton.addEventListener("click", function() {
+        if (isReading) return;
+
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
+        synth.cancel();
+        speechChunks = getReadingChunks();
+        currentChunk = 0;
+        isPaused = false;
+
+        if (!speechChunks.length) {
+            finishReading("没有找到可朗读的内容。");
+            return;
+        }
+
+        speechSession++;
+        isReading = true;
+        readButton.textContent = "🔊 朗读中";
+        pauseButton.disabled = false;
+        pauseButton.textContent = "⏸ 暂停";
+        stopButton.disabled = false;
+        setStatus("正在朗读……");
+        speakNextChunk(speechSession);
+    });
+
+    pauseButton.addEventListener("click", function() {
+        if (!isReading) return;
+
+        if (!isPaused) {
+            isPaused = true;
+
+            if (nextTimer !== null) {
+                window.clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
+            if (synth.speaking && speechUtterance) {
+                currentChunk++;
+            }
+
+            speechSession++;
+            synth.cancel();
+            speechUtterance = null;
+            pauseButton.textContent = "▶ 继续";
+            setStatus("朗读已暂停。");
+        } else {
+            isPaused = false;
+            pauseButton.textContent = "⏸ 暂停";
+            setStatus("继续朗读……");
+
+            const activeSession = speechSession;
+            nextTimer = window.setTimeout(function() {
+                nextTimer = null;
+                if (activeSession === speechSession && isReading && !isPaused) {
+                    speakNextChunk(activeSession);
+                }
+            }, 120);
+        }
+    });
+
+    stopButton.addEventListener("click", function() {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
+        speechSession++;
+        synth.cancel();
+
+        speechChunks = [];
+        currentChunk = 0;
+        speechUtterance = null;
+        finishReading("朗读已停止。");
+    });
+
+    window.addEventListener("beforeunload", function() {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+        speechSession++;
+        synth.cancel();
+    });
+})();
 </script>
+
 
 </body>
 </html>

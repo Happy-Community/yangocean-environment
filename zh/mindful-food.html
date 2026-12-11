@@ -519,6 +519,7 @@ crossorigin="anonymous"></script>
                     <a href="/zh/apps.html">📱 所有应用</a>
                 </div>
             </details>
+            <a href="/zh/search.html">搜索</a>
         </nav>
 
     </div>
@@ -918,6 +919,7 @@ document.getElementById("currentYear").textContent =
     let selectedVoice = null;
     let isReading = false;
     let isPaused = false;
+    let nextTimer = null;
 
     function getPageText() {
         const page = document.getElementById("pageContent");
@@ -944,7 +946,7 @@ document.getElementById("currentYear").textContent =
         ) || null;
     }
 
-    function splitText(text, maxLength = 220) {
+    function splitText(text, maxLength = 120) {
         const sentences = text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || [text];
         const chunks = [];
         let current = "";
@@ -998,7 +1000,10 @@ document.getElementById("currentYear").textContent =
         utterance.onend = function () {
             if (session !== readingSession || !isReading || isPaused) return;
             currentChunk++;
-            speakNextChunk(session);
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
+                speakNextChunk(session);
+            }, 120);
         };
 
         utterance.onerror = function (event) {
@@ -1019,6 +1024,11 @@ document.getElementById("currentYear").textContent =
         if (!("speechSynthesis" in window)) {
             status.textContent = "您的浏览器不支持语音朗读。";
             return;
+        }
+
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
         }
 
         readingSession++;
@@ -1054,7 +1064,17 @@ document.getElementById("currentYear").textContent =
 
         if (!isPaused) {
             isPaused = true;
-            synth.cancel();
+
+            if (nextTimer !== null) {
+                window.clearTimeout(nextTimer);
+                nextTimer = null;
+            }
+
+            if (synth.speaking) {
+                currentChunk++;
+                synth.cancel();
+            }
+
             updatePauseButton();
             status.textContent = "朗读已暂停。";
         } else {
@@ -1063,13 +1083,19 @@ document.getElementById("currentYear").textContent =
             status.textContent = "正在继续朗读...";
 
             const session = readingSession;
-            setTimeout(function () {
+            nextTimer = window.setTimeout(function () {
+                nextTimer = null;
                 speakNextChunk(session);
-            }, 100);
+            }, 120);
         }
     });
 
     stopButton.addEventListener("click", function () {
+        if (nextTimer !== null) {
+            window.clearTimeout(nextTimer);
+            nextTimer = null;
+        }
+
         readingSession++;
         synth.cancel();
 
@@ -1112,4 +1138,3 @@ document.querySelectorAll(".dropdown").forEach(function (dropdown) {
 
 </body>
 </html>
-            <a href="/zh/search.html">搜索</a>

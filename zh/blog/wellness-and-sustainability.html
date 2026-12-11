@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 
 <head>
 <meta charset="UTF-8">
@@ -314,9 +314,16 @@ main {
    READ ALOUD
 ========================= */
 
-#readAloudButton {
-    display: block;
+
+.read-aloud-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     margin: 25px auto 0;
+}
+.read-aloud-controls button {
     padding: 10px 16px;
     border: 1px solid #ccc;
     border-radius: 8px;
@@ -325,10 +332,20 @@ main {
     cursor: pointer;
     font-size: 0.95rem;
 }
-
-#readAloudButton:hover {
+.read-aloud-controls button:hover {
     background: #f1f6f1;
 }
+.read-aloud-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+#readingStatus {
+    text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
 
 /* =========================
    FOOTER
@@ -521,6 +538,7 @@ crossorigin="anonymous"></script>
 <a href="/my/">မြန်မာ</a>
 
 </div>
+<a href="/zh/search.html">搜索</a>
 
 </nav>
 
@@ -739,14 +757,14 @@ loading="lazy"
 
 </div>
 
-<button
-type="button"
-id="readAloudButton"
-aria-label="朗读文章与反思">
-
-🔊 朗读
-
-</button>
+<div class="read-aloud-controls" aria-label="朗读控制">
+<button type="button" id="readAloudButton" aria-label="朗读文章与反思">🔊 朗读</button>
+<button type="button" id="pauseResumeButton" disabled>⏸ 暂停</button>
+<button type="button" id="stopReadingButton" disabled>⏹ 停止</button>
+</div>
+<p id="readingStatus" role="status" aria-live="polite">
+点击“朗读”即可聆听文章与反思。
+</p>
 
 </section>
 
@@ -794,86 +812,204 @@ aria-label="朗读文章与反思">
      READ ALOUD SCRIPT
 ========================= -->
 
+
 <script>
+(function () {
+    if (!("speechSynthesis" in window)) return;
 
-const readAloudButton =
-document.getElementById("readAloudButton");
+    const synth = window.speechSynthesis;
+    const readButton = document.getElementById("readAloudButton");
+    const pauseButton = document.getElementById("pauseResumeButton");
+    const stopButton = document.getElementById("stopReadingButton");
+    const status = document.getElementById("readingStatus");
 
-const readAloudText =
-document.getElementById("readAloudText");
+    let chunks = [];
+    let currentChunk = 0;
+    let sessionId = 0;
+    let utteranceId = 0;
+    let isReading = false;
+    let isPaused = false;
+    let resumeTimer = null;
 
-const reflectionText =
-document.getElementById("reflectionText");
-
-readAloudButton.addEventListener("click", function () {
-
-    if (!("speechSynthesis" in window)) {
-
-        alert(
-            "抱歉，您的浏览器不支持朗读功能。"
-        );
-
-        return;
+    function setStatus(message) {
+        if (status) status.textContent = message;
     }
 
-    if (speechSynthesis.speaking) {
+    function splitText(text, maxLength = 120) {
+        const sentences = text.match(/[^。！？；.!?]+[。！？；.!?]?/g) || [text];
+        const result = [];
+        let current = "";
 
-        speechSynthesis.cancel();
+        for (let sentence of sentences) {
+            sentence = sentence.trim();
+            if (!sentence) continue;
 
-        readAloudButton.textContent =
-            "🔊 朗读";
+            if (current && (current + sentence).length > maxLength) {
+                result.push(current);
+                current = "";
+            }
 
-        return;
+            while (sentence.length > maxLength) {
+                if (current) {
+                    result.push(current);
+                    current = "";
+                }
+                result.push(sentence.slice(0, maxLength));
+                sentence = sentence.slice(maxLength);
+            }
+
+            current += sentence;
+        }
+
+        if (current) result.push(current);
+        return result;
     }
 
-    const article =
-        readAloudText.innerText;
+    function finishReading(message) {
+        isReading = false;
+        isPaused = false;
+        clearTimeout(resumeTimer);
+        readButton.textContent = "🔊 朗读";
+        pauseButton.textContent = "⏸ 暂停";
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
+        setStatus(message);
+    }
 
-    const reflection =
-        reflectionText.innerText;
+    function speakNext(session) {
+        if (session !== sessionId || !isReading || isPaused) return;
 
-    const text =
-        article + ". " + reflection;
+        if (currentChunk >= chunks.length) {
+            finishReading("朗读已完成。");
+            return;
+        }
 
-    const speech =
-        new SpeechSynthesisUtterance(text);
+        const attempt = ++utteranceId;
+        const speech = new SpeechSynthesisUtterance(chunks[currentChunk]);
+        speech.lang = "zh-CN";
+        speech.rate = 0.95;
+        speech.pitch = 1;
 
-    speech.lang = "zh-CN";
+        const voices = synth.getVoices();
+        const voice = voices.find(v => v.lang.toLowerCase() === "zh-cn")
+            || voices.find(v => v.lang.toLowerCase().startsWith("zh"));
+        if (voice) speech.voice = voice;
 
-    speech.rate = 0.95;
+        speech.onend = function () {
+            if (session !== sessionId || attempt !== utteranceId ||
+                !isReading || isPaused) return;
+            currentChunk++;
+            resumeTimer = window.setTimeout(function () {
+                resumeTimer = null;
+                speakNext(session);
+            }, 120);
+        };
 
-    speech.pitch = 1;
+        speech.onerror = function (event) {
+            if (session !== sessionId || attempt !== utteranceId) return;
+            if (event.error === "canceled" || event.error === "interrupted") return;
+            finishReading("朗读遇到问题，请重新尝试。");
+        };
 
-    speech.onstart = function () {
+        synth.speak(speech);
+    }
 
-        readAloudButton.textContent =
-            "⏹ 停止";
+    readButton.addEventListener("click", function () {
+        clearTimeout(resumeTimer);
+        sessionId++;
+        utteranceId++;
+        synth.cancel();
 
-    };
+        const session = sessionId;
+        let text = "";
 
-    speech.onend = function () {
+        if (document.getElementById("readAloudText")) {
+            const article = document.getElementById("readAloudText");
+            const reflection = document.getElementById("reflectionText");
+            text = (article.innerText || article.textContent || "");
+            if (reflection) {
+                text += String.fromCharCode(10, 10) + (reflection.innerText || reflection.textContent || "");
+            }
+        } else {
+            const main = document.querySelector("main");
+            if (main) {
+                const clone = main.cloneNode(true);
+                clone.querySelectorAll(
+                    ".read-aloud, .read-aloud-controls, #readingStatus, script, style, iframe"
+                ).forEach(el => el.remove());
+                text = clone.innerText || clone.textContent || "";
+            }
+        }
 
-        readAloudButton.textContent =
-            "🔊 朗读";
+        chunks = splitText(text);
+        currentChunk = 0;
+        isReading = true;
+        isPaused = false;
 
-    };
+        if (!chunks.length) {
+            finishReading("没有找到可朗读的内容。");
+            return;
+        }
 
-    speech.onerror = function () {
+        readButton.textContent = "🔊 重新开始";
+        pauseButton.disabled = false;
+        pauseButton.textContent = "⏸ 暂停";
+        stopButton.disabled = false;
+        setStatus("正在朗读……");
+        speakNext(session);
+    });
 
-        readAloudButton.textContent =
-            "🔊 朗读";
+    pauseButton.addEventListener("click", function () {
+        if (!isReading) return;
 
-    };
+        if (!isPaused) {
+            isPaused = true;
+            clearTimeout(resumeTimer);
+            resumeTimer = null;
 
-    speechSynthesis.cancel();
+            if (synth.speaking) {
+                currentChunk++;
+            }
 
-    speechSynthesis.speak(speech);
+            utteranceId++;
+            synth.cancel();
+            pauseButton.textContent = "▶ 继续";
+            setStatus("朗读已暂停。");
+        } else {
+            isPaused = false;
+            pauseButton.textContent = "⏸ 暂停";
+            setStatus("继续朗读……");
+            const session = sessionId;
+            resumeTimer = window.setTimeout(function () {
+                resumeTimer = null;
+                if (session === sessionId && isReading && !isPaused) {
+                    speakNext(session);
+                }
+            }, 120);
+        }
+    });
 
-});
+    stopButton.addEventListener("click", function () {
+        clearTimeout(resumeTimer);
+        resumeTimer = null;
+        sessionId++;
+        utteranceId++;
+        synth.cancel();
+        chunks = [];
+        currentChunk = 0;
+        finishReading("朗读已停止。");
+    });
 
+    window.addEventListener("beforeunload", function () {
+        clearTimeout(resumeTimer);
+        resumeTimer = null;
+        sessionId++;
+        synth.cancel();
+    });
+})();
 </script>
+
 
 </body>
 
 </html>
-<a href="/zh/search.html">搜索</a>
