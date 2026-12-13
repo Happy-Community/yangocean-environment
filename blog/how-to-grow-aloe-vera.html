@@ -6,8 +6,9 @@
 
 <title>How to Grow Aloe Vera and Use Its Clear Gel | Yangocean</title>
 
-<meta name="description" content="Learn how to grow aloe vera, explore its traditional uses and personal experience, and understand how to prepare its clear inner gel carefully for topical use.">
+<meta name="description" content="Learn how to grow aloe vera, explore its traditional uses and personal experience, and understand how to identify and handle its clear inner gel carefully.">
 
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://www.yangocean.com/blog/how-to-grow-aloe-vera.html">
 
 <link rel="alternate" hreflang="en" href="https://www.yangocean.com/blog/how-to-grow-aloe-vera.html">
@@ -27,52 +28,85 @@
 
 <meta name="google-adsense-account" content="ca-pub-6929570744326515">
 
+<!-- Google AdSense -->
+<script async
+src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
+crossorigin="anonymous"></script>
+
 <style>
+:root {
+    --green: #2f5d3a;
+    --green-dark: #254b30;
+    --green-light: #edf4ec;
+    --cream: #f7f9f6;
+    --text: #333;
+    --muted: #666;
+    --white: #fff;
+    --border: #dce5da;
+}
+
 * {
     box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.7;
-    color: #333;
-    background: #f7f9f6;
+    color: var(--text);
+    background: var(--cream);
+}
+
+a {
+    color: var(--green);
+}
+
+a:hover {
+    color: var(--green-dark);
 }
 
 header {
-    background: #fff;
-    border-bottom: 1px solid #e5e5e5;
-    padding: 16px 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 5%;
 }
 
 .header-inner {
     max-width: 1100px;
     margin: auto;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
 }
 
 .logo {
-    color: #2f5d3a;
+    color: var(--green);
     text-decoration: none;
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     font-weight: bold;
 }
 
 .tagline {
-    font-size: 0.82rem;
-    color: #777;
+    font-size: 0.88rem;
+    color: var(--muted);
 }
 
 nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 15px;
+    gap: 10px 18px;
+    width: 100%;
 }
 
 nav a {
@@ -82,11 +116,12 @@ nav a {
 }
 
 nav a:hover {
-    color: #2f6b3f;
+    color: var(--green);
     text-decoration: underline;
 }
 
 main {
+    width: 100%;
     max-width: 1000px;
     margin: auto;
     padding: 25px 20px 55px;
@@ -98,33 +133,38 @@ main {
 }
 
 .hero h1 {
-    color: #2f5d3a;
-    font-size: 2.3rem;
+    color: var(--green);
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
     line-height: 1.3;
+    margin: 0 0 18px;
 }
 
 .hero p {
     max-width: 760px;
     margin: auto;
-    color: #555;
+    color: var(--muted);
 }
 
 .card {
-    background: #fff;
+    background: var(--white);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 28px;
     margin: 24px 0;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    overflow-wrap: break-word;
 }
 
 h2 {
-    color: #2f5d3a;
+    color: var(--green);
     margin-top: 0;
+    line-height: 1.35;
 }
 
 h3 {
     color: #416f50;
     margin-top: 25px;
+    line-height: 1.4;
 }
 
 p, li {
@@ -145,7 +185,7 @@ li {
 }
 
 .note {
-    background: #edf4ec;
+    background: var(--green-light);
     border-left: 4px solid #5d8b68;
     padding: 15px 18px;
     margin: 20px 0;
@@ -160,6 +200,37 @@ li {
     border-radius: 6px;
 }
 
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper table {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    background: var(--white);
+}
+
+.table-wrapper th,
+.table-wrapper td {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.table-wrapper th {
+    background: var(--green-light);
+    color: var(--green);
+}
+
+.table-wrapper tr:nth-child(even) {
+    background: #f7f9f6;
+}
+
 .tts-controls {
     text-align: center;
     margin: 15px 0 25px;
@@ -170,17 +241,25 @@ li {
     margin: 4px;
     border: 1px solid #ccc;
     border-radius: 7px;
-    background: #fff;
+    background: var(--white);
     color: #444;
     cursor: pointer;
+    font-size: 0.95rem;
 }
 
 .tts-btn:hover {
-    background: #edf4ec;
+    background: var(--green-light);
+}
+
+.tts-btn:focus-visible,
+a:focus-visible {
+    outline: 3px solid #91b79b;
+    outline-offset: 3px;
 }
 
 .reflection {
-    background: #edf4ec;
+    background: var(--green-light);
+    border: 1px solid var(--border);
     padding: 25px;
     border-radius: 12px;
     text-align: center;
@@ -192,7 +271,7 @@ li {
 }
 
 .related a {
-    color: #2f6b3f;
+    color: var(--green);
     text-decoration: none;
 }
 
@@ -204,8 +283,12 @@ footer {
     text-align: center;
     background: #eef2ed;
     padding: 25px 15px;
-    color: #666;
+    color: var(--muted);
     font-size: 0.9rem;
+}
+
+footer p {
+    margin: 8px 0;
 }
 
 footer a {
@@ -215,50 +298,71 @@ footer a {
 }
 
 @media (max-width: 600px) {
-    .hero h1 {
-        font-size: 1.9rem;
+    header {
+        padding: 16px 5%;
+    }
+
+    .header-inner {
+        align-items: flex-start;
+    }
+
+    nav {
+        justify-content: flex-start;
+        gap: 10px 14px;
+    }
+
+    main {
+        padding: 18px 14px 40px;
+    }
+
+    .hero {
+        padding: 30px 5px;
     }
 
     .card {
         padding: 20px;
+        margin: 18px 0;
     }
 
-    .header-inner {
-        justify-content: center;
+    .reflection {
+        padding: 20px;
     }
 
-    nav {
-        justify-content: center;
+    .guide-image {
+        margin: 18px auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }
 </style>
-<!-- Google AdSense -->
-<script async
-src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
-crossorigin="anonymous"></script>
-
 </head>
 
 <body>
 
 <header>
     <div class="header-inner">
-        <div>
+
+        <div class="brand">
             <a href="/" class="logo">Yangocean</a>
             <div class="tagline">Mindful Living • Nature • Sustainability</div>
         </div>
 
         <nav aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href="/mindfulness.html">Mindfulness &amp; Dhamma</a>
-        <a href="/mindful-ethical-living.html">Mindful &amp; Ethical Living</a>
-        <a href="/mindful-eating.html">Mindful Eating</a>
-        <a href="/mindful-food.html">🍲 Mindful Food &amp; Food Videos</a>
-        <a href="/nature-connection.html">Nature Connection</a>
-        <a href="/eco.html">🌍 Environmental Awareness</a>
-        <a href="/blog.html">Journal</a>
-        <a href="/apps.html">Related Apps</a>
+            <a href="/">Home</a>
+            <a href="/mindfulness.html">Mindfulness &amp; Dhamma</a>
+            <a href="/mindful-ethical-living.html">Mindful &amp; Ethical Living</a>
+            <a href="/mindful-eating.html">Mindful Eating</a>
+            <a href="/mindful-food.html">🍲 Mindful Food &amp; Food Videos</a>
+            <a href="/nature-connection.html">Nature Connection</a>
+            <a href="/eco.html">🌍 Environmental Awareness</a>
+            <a href="/blog.html">Journal</a>
+            <a href="/apps.html">Related Apps</a>
         </nav>
+
     </div>
 </header>
 
@@ -266,6 +370,7 @@ crossorigin="anonymous"></script>
 
     <section class="hero">
         <h1>🌿 How to Grow Aloe Vera and Use Its Clear Gel</h1>
+
         <p>
             Aloe vera is a hardy plant that can grow in a pot or garden with
             relatively little care. Here, we explore how to grow it, learn
@@ -274,10 +379,10 @@ crossorigin="anonymous"></script>
         </p>
     </section>
 
-    <div class="tts-controls">
-        <button class="tts-btn" onclick="startReading()">🔊 Read Aloud</button>
-        <button class="tts-btn" onclick="pauseReading()">⏸ Pause</button>
-        <button class="tts-btn" onclick="stopReading()">⏹ Stop</button>
+    <div class="tts-controls" aria-label="Read aloud controls">
+        <button class="tts-btn" type="button" onclick="startReading()">🔊 Read Aloud</button>
+        <button class="tts-btn" type="button" onclick="pauseReading()">⏸ Pause</button>
+        <button class="tts-btn" type="button" onclick="stopReading()">⏹ Stop</button>
     </div>
 
     <img
@@ -472,138 +577,116 @@ crossorigin="anonymous"></script>
         </div>
     </section>
 
- 
-        
-<section class="card">
-    <h2>🥄 Can Aloe Vera Clear Gel Be Eaten?</h2>
+    <section class="card">
+        <h2>🥄 Can Aloe Vera Clear Gel Be Eaten?</h2>
 
-    <p>
-        Yes. The clear inner gel of aloe vera is used in some foods and drinks,
-        and some people prepare it at home by separating the gel from the leaf,
-        boiling it and eating it.
-    </p>
+        <p>
+            The clear inner gel of aloe vera is used in some foods and drinks.
+            However, fresh leaves contain several parts, and separating the
+            clear gel from the yellow latex requires care.
+        </p>
 
-    <p>
-        When preparing fresh aloe vera, remove the green outer skin carefully
-        and allow the yellow sap beneath it to drain away. Separate the
-        transparent inner gel and rinse it thoroughly to minimise contamination
-        from the latex. Boiling the gel does not guarantee that all unwanted
-        compounds have been removed, so careful preparation remains important.
-    </p>
+        <p>
+            The yellow latex contains compounds such as aloin, which can
+            cause abdominal cramps and diarrhoea. Removing the green skin
+            and rinsing the gel does not guarantee that all latex compounds
+            have been removed.
+        </p>
 
-    <p>
-        The yellow latex contains compounds such as aloin, which can cause
-        abdominal cramps and diarrhoea. For those who wish to consume aloe vera,
-        a reputable food-grade product intended for consumption is a more
-        controlled option.
-    </p>
+        <p>
+            Boiling fresh gel should not be assumed to make it safe to eat.
+            For anyone considering consuming aloe vera, a reputable
+            food-grade product specifically intended for consumption is
+            a more controlled option.
+        </p>
 
-    <p>
-        People who are pregnant or breastfeeding, have medical conditions or
-        take medication should consult a qualified healthcare professional
-        before consuming aloe vera.
-    </p>
+        <p>
+            Oral aloe products are not suitable for everyone. People who
+            are pregnant or breastfeeding, have medical conditions or take
+            medication should seek professional advice before consuming
+            aloe products.
+        </p>
 
-    <p>
-        Aloe vera is a versatile plant with a long history of traditional use.
-        Understanding the difference between its clear inner gel and yellow
-        latex helps us appreciate its uses while taking sensible precautions.
-    </p>
-</section>
+        <p>
+            Understanding the difference between the clear inner gel and
+            the yellow latex helps us appreciate this plant while taking
+            sensible precautions.
+        </p>
+    </section>
 
-   
-<section class="card">
-    <h2>🌿 Nutritional Value of Fresh Aloe Vera Gel</h2>
+    <section class="card">
+        <h2>🌿 Nutritional Value of Fresh Aloe Vera Gel</h2>
 
-    <p>
-        Fresh aloe vera gel is mostly water and contains small amounts of
-        nutrients. It is not considered a major source of protein, fat,
-        carbohydrates or vitamins in a typical serving.
-    </p>
+        <p>
+            Fresh aloe vera gel is mostly water and contains small amounts
+            of nutrients. It is not considered a major source of protein,
+            fat, carbohydrates or vitamins in a typical serving.
+        </p>
 
-    <p>
-        A research study measured the composition of fresh aloe vera
-        inner-leaf gel as follows. These are sample results, not universal
-        values for every plant.
-    </p>
+        <p>
+            A research study measured the composition of fresh aloe vera
+            inner-leaf gel as follows. These are sample results, not
+            universal values for every plant.
+        </p>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nutrient</th>
-                    <th>Approximate amount per 100 g of fresh gel</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Water</td>
-                    <td>98 g</td>
-                </tr>
-                <tr>
-                    <td>Energy</td>
-                    <td>4.5 kcal</td>
-                </tr>
-                <tr>
-                    <td>Carbohydrates</td>
-                    <td>0.63 g</td>
-                </tr>
-                <tr>
-                    <td>Dietary fibre</td>
-                    <td>0.84 g</td>
-                </tr>
-                <tr>
-                    <td>Protein</td>
-                    <td>0.044 g</td>
-                </tr>
-                <tr>
-                    <td>Fat</td>
-                    <td>0.017 g</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nutrient</th>
+                        <th>Approximate amount per 100 g of fresh gel</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Water</td><td>98 g</td></tr>
+                    <tr><td>Energy</td><td>4.5 kcal</td></tr>
+                    <tr><td>Carbohydrates</td><td>0.63 g</td></tr>
+                    <tr><td>Dietary fibre</td><td>0.84 g</td></tr>
+                    <tr><td>Protein</td><td>0.044 g</td></tr>
+                    <tr><td>Fat</td><td>0.017 g</td></tr>
+                </tbody>
+            </table>
+        </div>
 
-    <h3>What Beneficial Components Does Aloe Vera Contain?</h3>
+        <h3>What Beneficial Components Does Aloe Vera Contain?</h3>
 
-    <ul>
-        <li>
-            <strong>Polysaccharides:</strong> Complex carbohydrates,
-            including glucomannan-related compounds, that are characteristic
-            of the gel.
-        </li>
-        <li>
-            <strong>Vitamins:</strong> Various studies have identified
-            vitamin-related compounds, including vitamin C and vitamin E,
-            although amounts vary.
-        </li>
-        <li>
-            <strong>Minerals:</strong> Small amounts of minerals such as
-            calcium, magnesium and potassium may be present.
-        </li>
-        <li>
-            <strong>Plant compounds:</strong> Aloe gel contains naturally
-            occurring compounds that researchers continue to study. Their
-            presence does not automatically mean that eating aloe vera
-            provides a proven health benefit.
-        </li>
-    </ul>
+        <ul>
+            <li>
+                <strong>Polysaccharides:</strong> Complex carbohydrates,
+                including glucomannan-related compounds, that are
+                characteristic of the gel.
+            </li>
+            <li>
+                <strong>Vitamins:</strong> Various studies have identified
+                vitamin-related compounds, including vitamin C and vitamin E,
+                although amounts vary.
+            </li>
+            <li>
+                <strong>Minerals:</strong> Small amounts of minerals such as
+                calcium, magnesium and potassium may be present.
+            </li>
+            <li>
+                <strong>Plant compounds:</strong> Aloe gel contains naturally
+                occurring compounds that researchers continue to study.
+                Their presence does not automatically mean that eating aloe
+                vera provides a proven health benefit.
+            </li>
+        </ul>
 
-    <div class="note">
-        <strong>A note about cooking:</strong> Boiling can change the water
-        content and may affect heat-sensitive components, so these figures
-        should not be presented as the exact nutritional value of boiled
-        aloe vera gel.
-    </div>
+        <div class="note">
+            <strong>A note about cooking:</strong> Boiling can change the
+            water content and may affect heat-sensitive components, so
+            these figures should not be presented as the exact nutritional
+            value of boiled aloe vera gel.
+        </div>
 
-    <p>
-        Aloe vera is best described as a water-rich plant with interesting
-        natural compounds, rather than a major source of vitamins or
-        minerals. If you include it in your diet, ensure the clear inner
-        gel is correctly prepared and free from yellow latex.
-    </p>
-</section>
-
+        <p>
+            Aloe vera is best described as a water-rich plant with
+            interesting natural compounds, rather than a major source
+            of vitamins or minerals. If you include it in your diet,
+            choose a suitable food-grade product.
+        </p>
+    </section>
 
     <section class="reflection">
         <h2>🌱 Growing as a Mindful Practice</h2>
@@ -631,17 +714,9 @@ crossorigin="anonymous"></script>
             nature through our journal.
         </p>
 
-        <p>
-            <a href="/blog.html">Visit the Yangocean Journal</a>
-        </p>
-
-        <p>
-            <a href="/nature-connection.html">Explore Nature Connection</a>
-        </p>
-
-        <p>
-            <a href="/mindful-ethical-living.html">Explore Mindful &amp; Ethical Living</a>
-        </p>
+        <p><a href="/blog.html">Visit the Yangocean Journal</a></p>
+        <p><a href="/nature-connection.html">Explore Nature Connection</a></p>
+        <p><a href="/mindful-ethical-living.html">Explore Mindful &amp; Ethical Living</a></p>
     </section>
 
 </main>
@@ -660,6 +735,8 @@ crossorigin="anonymous"></script>
 
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
+
+/* Read Aloud */
 
 let speechUtterance = null;
 
@@ -683,7 +760,7 @@ function startReading() {
 
     speechUtterance = new SpeechSynthesisUtterance(getReadableText());
     speechUtterance.lang = "en-US";
-    speechUtterance.rate = 1;
+    speechUtterance.rate = 0.95;
 
     window.speechSynthesis.speak(speechUtterance);
 }
@@ -697,6 +774,7 @@ function pauseReading() {
 function stopReading() {
     if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
+        speechUtterance = null;
     }
 }
 </script>
