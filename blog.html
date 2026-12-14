@@ -1081,12 +1081,9 @@ something ordinary is enough to notice something new.
     }
 
     const synth = window.speechSynthesis;
-
     const content = document.getElementById("content-to-read");
 
-    if (!content) {
-        return;
-    }
+    if (!content) return;
 
     const controls = document.createElement("div");
     controls.className = "read-aloud-controls";
@@ -1141,7 +1138,7 @@ something ordinary is enough to notice something new.
 
     function updateButtons() {
         readButton.disabled = isPlaying || isPaused;
-        pauseButton.disabled = !isPlaying;
+        pauseButton.disabled = !isPlaying && !isPaused;
         stopButton.disabled = !isPlaying && !isPaused;
 
         if (isPaused) {
@@ -1165,9 +1162,7 @@ something ordinary is enough to notice something new.
     }
 
     function speakNext(mySession) {
-        if (mySession !== sessionId ||
-            isPaused ||
-            !isPlaying) {
+        if (mySession !== sessionId || isPaused || !isPlaying) {
             return;
         }
 
@@ -1185,9 +1180,7 @@ something ordinary is enough to notice something new.
         utterance.pitch = 1;
 
         utterance.onend = function () {
-            if (mySession !== sessionId || isPaused) {
-                return;
-            }
+            if (mySession !== sessionId || isPaused) return;
 
             currentIndex++;
 
@@ -1199,9 +1192,7 @@ something ordinary is enough to notice something new.
         };
 
         utterance.onerror = function (event) {
-            if (mySession !== sessionId) {
-                return;
-            }
+            if (mySession !== sessionId) return;
 
             if (event.error === "canceled" ||
                 event.error === "interrupted") {
@@ -1215,42 +1206,33 @@ something ordinary is enough to notice something new.
     }
 
     function startReading() {
-        if (isPlaying || isPaused) {
-            return;
-        }
+        if (isPlaying || isPaused) return;
 
         if (sentences.length === 0) {
             sentences = splitIntoSentences(getReadingText());
             currentIndex = 0;
         }
 
-        if (sentences.length === 0) {
-            return;
-        }
+        if (sentences.length === 0) return;
 
         sessionId++;
         const mySession = sessionId;
 
         isPlaying = true;
         isPaused = false;
-
         updateButtons();
 
         synth.cancel();
 
-        // A short delay gives Android time to clear
-        // the previous speech queue before restarting.
         window.setTimeout(function () {
             if (mySession === sessionId && isPlaying) {
                 speakNext(mySession);
             }
-        }, 150);
+        }, 300);
     }
 
     function pauseReading() {
         if (isPaused) {
-            // Resume from the saved sentence.
-            // Do not rely on native speechSynthesis.resume().
             isPaused = false;
             isPlaying = true;
 
@@ -1264,18 +1246,14 @@ something ordinary is enough to notice something new.
                 if (mySession === sessionId && isPlaying) {
                     speakNext(mySession);
                 }
-            }, 150);
+            }, 300);
 
             return;
         }
 
-        if (!isPlaying) {
-            return;
-        }
+        if (!isPlaying) return;
 
-        // Invalidate callbacks from the cancelled utterance.
         sessionId++;
-
         isPaused = true;
         isPlaying = false;
 
@@ -1284,11 +1262,8 @@ something ordinary is enough to notice something new.
     }
 
     function stopReading() {
-        // Invalidate all pending speech callbacks and timers.
         sessionId++;
-
         synth.cancel();
-
         finishReading();
     }
 
@@ -1296,7 +1271,6 @@ something ordinary is enough to notice something new.
     pauseButton.addEventListener("click", pauseReading);
     stopButton.addEventListener("click", stopReading);
 
-    // Stop speech when the page is being hidden or left.
     document.addEventListener("visibilitychange", function () {
         if (document.hidden && (isPlaying || isPaused)) {
             stopReading();
@@ -1309,6 +1283,3 @@ something ordinary is enough to notice something new.
 
 })();
 </script>
-
-</body>
-</html>
