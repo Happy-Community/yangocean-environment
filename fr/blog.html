@@ -4,36 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Journal Yangocean | Vie en pleine conscience, nature et réflexions quotidiennes</title>
+<title>Journal Yangocean | Pleine conscience, nature et réflexions sur la vie</title>
 
-<meta name="description"
-content="Découvrez les réflexions du Journal Yangocean sur la vie en pleine conscience, la nature, le développement durable, la faune et les expériences quotidiennes, ainsi que des guides pratiques de jardinage.">
-
+<meta name="description" content="Découvrez les réflexions personnelles, les observations de la nature, les expériences de pleine conscience, les choix éthiques et les responsabilités quotidiennes dans le Journal Yangocean.">
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://www.yangocean.com/fr/blog.html">
 
 <link rel="alternate" hreflang="en" href="https://www.yangocean.com/blog.html">
 <link rel="alternate" hreflang="ms" href="https://www.yangocean.com/ms/blog.html">
-<link rel="alternate" hreflang="zh" href="https://www.yangocean.com/zh/blog.html">
+<link rel="alternate" hreflang="zh-CN" href="https://www.yangocean.com/zh/blog.html">
 <link rel="alternate" hreflang="fr" href="https://www.yangocean.com/fr/blog.html">
 <link rel="alternate" hreflang="es" href="https://www.yangocean.com/es/blog.html">
 <link rel="alternate" hreflang="my" href="https://www.yangocean.com/my/blog.html">
 <link rel="alternate" hreflang="x-default" href="https://www.yangocean.com/blog.html">
 
-<meta property="og:title"
-content="Journal Yangocean | Vie en pleine conscience, nature et réflexions quotidiennes">
-<meta property="og:description"
-content="Des réflexions et des observations sur la vie en pleine conscience, la nature, le développement durable, la faune et les expériences quotidiennes.">
+<meta property="og:title" content="Journal Yangocean | Pleine conscience, nature et réflexions sur la vie">
+<meta property="og:description" content="Des réflexions et des observations sur la pleine conscience, la nature, la durabilité, la faune et les expériences du quotidien.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.yangocean.com/fr/blog.html">
 <meta property="og:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title"
-content="Journal Yangocean | Vie en pleine conscience, nature et réflexions quotidiennes">
-<meta name="twitter:description"
-content="Des réflexions et des observations sur la vie en pleine conscience, la nature, le développement durable et les expériences quotidiennes.">
+<meta name="twitter:title" content="Journal Yangocean | Pleine conscience, nature et réflexions sur la vie">
+<meta name="twitter:description" content="Des réflexions sur la pleine conscience, la nature, la durabilité et les expériences du quotidien.">
 <meta name="twitter:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="google-adsense-account" content="ca-pub-6929570744326515">
@@ -337,6 +331,14 @@ main {
     flex-grow: 1;
 }
 
+.journal-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
 .journal-card a {
     color: var(--green);
     font-weight: bold;
@@ -435,21 +437,40 @@ footer p {
     margin-top: 15px;
 }
 
-/* READ ALOUD BUTTON */
+/* READ ALOUD CONTROLS */
+
+.read-aloud-controls {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px;
+    max-width: calc(100% - 32px);
+}
 
 .read-aloud-btn {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9999;
-    padding: 11px 16px;
+    padding: 10px 13px;
     border: 1px solid #d5dfd3;
     border-radius: 10px;
     background: var(--white);
     color: var(--green);
     font-weight: bold;
+    font-size: 0.88rem;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+}
+
+.read-aloud-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.read-aloud-btn:focus-visible {
+    outline: 3px solid #8bb58d;
+    outline-offset: 3px;
 }
 
 /* RESPONSIVE */
@@ -486,7 +507,7 @@ footer p {
 
 @media (max-width: 600px) {
     main {
-        padding: 20px 15px 55px;
+        padding: 20px 15px 90px;
     }
 
     .hero {
@@ -529,8 +550,22 @@ footer p {
     .about-journal {
         padding: 22px;
     }
+
+    .read-aloud-controls {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .read-aloud-btn {
+        padding: 9px 10px;
+        font-size: 0.78rem;
+    }
 }
 </style>
+
 <!-- Google AdSense -->
 <script async
 src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
@@ -540,7 +575,7 @@ crossorigin="anonymous"></script>
 
 <body>
 
-<!-- EN-TÊTE -->
+<!-- HEADER -->
 
 <header>
 <div class="header-inner">
@@ -548,7 +583,7 @@ crossorigin="anonymous"></script>
 <div>
 <a href="/fr/" class="logo">Yangocean</a>
 <div class="tagline">
-Vie en pleine conscience • Connexion avec la nature • Développement durable
+    Pleine conscience • Choix éthiques • Responsabilité au quotidien
 </div>
 </div>
 
@@ -561,7 +596,7 @@ Vie en pleine conscience • Connexion avec la nature • Développement durable
 <a href="/fr/mindfulness.html">🧘 Pleine conscience et Dhamma</a>
 <a href="/fr/mindful-ethical-living.html">🌱 Vie consciente et éthique</a>
 <a href="/fr/mindful-eating.html">🥗 Alimentation en pleine conscience</a>
-<a href="/fr/mindful-food.html">🍎 Alimentation consciente et vidéos culinaires</a>
+<a href="/fr/mindful-food.html">🍎 Alimentation et vidéos sur la pleine conscience</a>
 </div>
 </div>
 
@@ -577,10 +612,10 @@ Vie en pleine conscience • Connexion avec la nature • Développement durable
 <div class="dropdown">
 <button class="dropbtn">📱 Applications associées ▾</button>
 <div class="dropdown-content">
-<a href="/fr/apps.html">📱 Toutes les applications associées</a>
+<a href="/fr/apps.html">📱 Toutes les applications</a>
 <a href="/fr/apps.html#eft">🌿 Application Yangocean</a>
 <a href="/fr/apps.html#healthy-body">❤️ QuQu Healthy Body</a>
-<a href="/fr/apps.html#duidui-fit">🏃 DuoFit</a>
+<a href="/fr/apps.html#duidui-fit">🏃 DuoDuo Fit</a>
 </div>
 </div>
 
@@ -592,128 +627,302 @@ Vie en pleine conscience • Connexion avec la nature • Développement durable
 <a href="/es/">ES</a>
 <a href="/my/">မြန်မာ</a>
 </div>
-<a href="/fr/search.html">Rechercher</a>
+
+<a href="/fr/search.html">Recherche</a>
 </nav>
 
 </div>
 </header>
 
-<!-- CONTENU PRINCIPAL -->
+<!-- MAIN CONTENT -->
 
 <main id="content-to-read">
 
-<!-- PRÉSENTATION -->
+<!-- HERO -->
 
 <section class="hero">
 <h1>📝 Journal Yangocean</h1>
 
 <p>
-Des réflexions, des observations et de petites histoires
-sur la vie en pleine conscience, la nature, le développement durable,
+Des réflexions, des observations et de courts récits
+sur la pleine conscience, la nature, la durabilité,
 la faune et les expériences du quotidien.
 </p>
 
 <p>
-Parfois, une petite observation — un oiseau, un arbre, un repas,
-une plante qui pousse ou un moment de calme — peut nous inspirer
-à réfléchir plus profondément à notre façon de vivre
-et à notre relation avec le monde qui nous entoure.
+Parfois, une petite observation — un oiseau, un arbre,
+un repas, une plante qui pousse ou un moment de calme —
+peut nous amener à réfléchir plus profondément
+à notre manière de vivre et à notre relation
+avec le monde qui nous entoure.
 </p>
 </section>
 
-<!-- À PROPOS DU JOURNAL -->
+<!-- ABOUT THE JOURNAL -->
 
 <section class="section about-journal">
 
 <h2>🌿 Qu'est-ce que le Journal Yangocean ?</h2>
 
 <p>
-Le Journal Yangocean est un espace consacré aux idées qui naissent
-de l'attention portée à notre environnement. Une promenade en plein air,
-un arbre qui change au fil des saisons, un repas savouré lentement,
-une nouvelle plante qui pousse ou un petit choix du quotidien
+Le Journal Yangocean est un espace de partage
+où les idées naissent de l'attention portée aux choses.
+Une promenade à l'extérieur, l'observation d'un arbre,
+un repas savouré lentement, une nouvelle plante
+qui grandit ou un petit choix de la vie quotidienne
 peuvent devenir des occasions d'observer et de réfléchir.
 </p>
 
 <p>
-Certaines publications sont des réflexions personnelles.
+Certains articles sont des réflexions personnelles.
 D'autres partagent des observations, des idées pratiques,
-des photographies, des dessins ou des enseignements tirés
-des expériences de la vie quotidienne.
+des images, des illustrations ou des enseignements
+tirés des expériences de tous les jours.
 </p>
 
 <p>
-L'objectif n'est pas de prétendre avoir toutes les réponses.
-Il s'agit plutôt d'encourager la curiosité, la conscience
-et la volonté d'observer un peu plus attentivement
-les choses ordinaires de la vie.
+Il ne s'agit pas d'avoir toutes les réponses.
+Nous souhaitons plutôt encourager la curiosité,
+la conscience et la volonté de regarder
+la vie ordinaire d'un peu plus près.
 </p>
 
 </section>
 
-<!-- DERNIÈRES PUBLICATIONS -->
+<!-- LATEST JOURNAL ENTRIES -->
 
 <section class="section">
 
 <h2>📖 Dernières publications du journal</h2>
 
 <p class="section-intro">
-Découvrez d'abord la réflexion la plus récente,
-puis retrouvez les publications précédentes.
+Découvrez d'abord les réflexions les plus récentes,
+puis retrouvez les articles précédents.
 </p>
 
-<!--
-ARTICLE À LA UNE :
-Lorsqu'un nouvel article est publié, placez sa carte à la une ici.
-Déplacez l'ancien article à la une dans la section des publications précédentes.
--->
+<!-- FEATURED ARTICLE: APPAMADA VIHARI CENTRE -->
 
 <div class="featured-article">
 
 <img
-class="featured-image"
-src="/images/Kind Woman Feeding Stray Animals.png"
-alt="Prendre soin des chiens et des chats errants">
+    src="/images/appamada-stream.jpg"
+    class="featured-image"
+    alt="Un petit ruisseau paisible coulant sur des pierres couvertes de mousse, entouré d'une végétation verdoyante"
+    loading="eager"
+    fetchpriority="high">
 
 <div class="featured-content">
 
-<span class="featured-label">🌟 Article à la une</span>
+<span class="featured-label">
+    🌟 Article à la une
+</span>
 
-<h3>🐕🐈 Nourrir les chiens et les chats errants avec bienveillance et responsabilité</h3>
+<h3>🌿 Au-delà du bonheur, la tranquillité</h3>
 
 <p>
-Prendre soin des chiens et des chats errants est une expression
-de compassion, mais une attention responsable va bien au-delà
-du simple fait de leur donner à manger. Découvrez comment
-une alimentation adaptée, des espaces de nourrissage propres,
-une bonne hygiène et des pratiques respectueuses du bien-être animal
-peuvent contribuer à protéger les animaux et la communauté.
-Informez-vous sur les risques sanitaires éventuels et sur l'importance
-de la vaccination, de la stérilisation et des soins vétérinaires
-dans une démarche responsable de protection animale.
+Une visite paisible au centre Appamada Vihari,
+à Balik Pulau, Penang, nous rappelle doucement
+de ralentir et d'apprécier la beauté qui nous entoure.
+Entre les petites routes tranquilles du village,
+la verdure luxuriante et le cadre serein du centre,
+ce voyage offre un espace propice au calme
+et à la réflexion.
 </p>
 
-<a class="read-link" href="/fr/blog/feeding-stray-dogs-and-cats.html">
-Lire l'article →
+<p>
+Le bonheur apporte de la joie, mais au-delà du bonheur
+se trouve peut-être quelque chose de plus profond :
+la tranquillité, une paix intérieure qui prend naissance
+en nous.
+</p>
+
+<a class="read-link"
+   href="/fr/blog/appamada-vihari-centre.html">
+    Lire la suite →
 </a>
 
 </div>
 </div>
 
-<!-- PUBLICATIONS PRÉCÉDENTES -->
+<!-- SHARED JOURNEY OF MINDFULNESS -->
+
+<section class="about-journal" style="margin-bottom: 32px;">
+
+<h2>🌿 Un cheminement commun vers la pleine conscience</h2>
+
+<p>
+Chez Yangocean, nous croyons que la pleine conscience
+peut faire partie de la vie quotidienne :
+dans notre manière de penser, de parler, d'écouter,
+de travailler et d'entrer en relation avec les autres.
+</p>
+
+<p>
+Nous sommes heureux de partager une sélection
+de créations musicales du Dr Phang Cheng Kar,
+psychiatre et éducateur en pleine conscience
+originaire de Malaisie, qui utilise notamment
+la musique pour rendre la pratique de la pleine conscience
+plus accessible et attrayante.
+</p>
+
+<p>
+Ses chansons nous invitent à réfléchir,
+à ralentir, à revenir au moment présent
+et à apporter davantage de conscience
+dans nos expériences quotidiennes.
+</p>
+
+<p>
+Nous espérons que vous apprécierez ces créations musicales
+et que chaque écoute vous apportera
+un moment de réflexion enrichissant.
+</p>
+
+<p style="font-size: 0.9em; color: #666;">
+<em>Partagé avec l'autorisation de son créateur.</em>
+</p>
+
+</section>
+
+<!-- SEVEN DAYS, SEVEN MOMENTS -->
+
+<section class="section">
+
+<h2>🎵 Sept jours, sept instants</h2>
+
+<p class="section-intro">
+Un peu de musique pour chaque jour de la semaine.
+Prenez le temps de faire une pause,
+d'apprécier le moment présent et de découvrir
+les créations musicales partagées avec l'autorisation
+de leur créateur.
+</p>
+
+<div class="journal-grid">
+
+<div class="journal-card">
+<h3>🌿 Lundi</h3>
+<p><strong>Ici et maintenant</strong></p>
+<p>Un doux rappel pour apprécier le moment présent.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Écouter la chanson →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌱 Mardi</h3>
+<p>Prenez quelques instants pour apprécier la musique du jour.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Écouter la chanson →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌼 Mercredi</h3>
+<p>Un peu de musique pour accompagner votre journée.</p>
+<a href="https://www.youtube.com/shorts/PxV5xyrB_YM"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Écouter la chanson →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌻 Jeudi</h3>
+<p>Faites une pause, écoutez et profitez de l'instant présent.</p>
+<a href="https://www.youtube.com/shorts/q3dOBaI-AFI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Écouter la chanson →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🍃 Vendredi</h3>
+<p>Laissez la musique apporter un peu d'inspiration à votre journée.</p>
+<a href="https://www.youtube.com/shorts/vj_2IWWWemo"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Regarder et écouter →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌺 Samedi</h3>
+<p>Accordez-vous un moment pour ralentir et apprécier la vie.</p>
+<a href="https://www.youtube.com/shorts/qyTL9upEpp0"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Regarder et écouter →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌳 Dimanche</h3>
+<p>Terminez la semaine par un moment de musique et de réflexion.</p>
+<a href="https://www.youtube.com/shorts/YMiRW1is2fI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Regarder et écouter →
+</a>
+</div>
+
+</div>
+
+<p class="section-intro" style="margin-top:25px;">
+La musique est partagée avec l'autorisation de son créateur.
+Une présentation plus détaillée du créateur et de son travail
+pourra être proposée ultérieurement.
+</p>
+
+</section>
+
+<!-- OLDER JOURNAL ENTRIES -->
+
+<section class="section">
+
+<h2>📚 Articles précédents du journal</h2>
+
+<div class="journal-grid">
 
 <div class="journal-card">
 
-<h3>🐦 Nourrir les oiseaux et les pigeons avec bienveillance</h3>
+<img
+    src="/images/Kind Woman Feeding Stray Animals.png"
+    alt="Une personne nourrit avec bienveillance des chiens et des chats errants"
+    loading="lazy">
+
+<h3>🐕🐈 Nourrir les chiens et les chats errants avec bienveillance et responsabilité</h3>
+
+<p>
+Prendre soin des chiens et des chats errants est un geste
+de compassion, mais une attention responsable va au-delà
+du simple fait de leur donner à manger. Découvrez comment
+le choix d'une nourriture adaptée, un lieu de nourrissage propre,
+une bonne hygiène et des pratiques respectueuses du bien-être
+animal peuvent contribuer à protéger les animaux
+et la communauté.
+</p>
+
+<a class="read-link"
+   href="/fr/blog/feeding-stray-dogs-and-cats.html">
+    Lire l'article →
+</a>
+
+</div>
+
+<div class="journal-card">
+
+<h3>🐦 Nourrir les oiseaux et les pigeons avec bienveillance et responsabilité</h3>
 
 <p>
 Nourrir les oiseaux peut sembler être un simple geste de bonté,
-mais en prendre soin de manière responsable nécessite de comprendre
-leurs besoins naturels et leur comportement. Découvrez pourquoi
-le pain ne constitue pas un aliment de base idéal pour les pigeons,
-quels aliments peuvent être plus appropriés, et comment l'eau propre,
-de bonnes pratiques de nourrissage et un environnement accueillant
-pour les oiseaux peuvent nous aider à protéger la faune de manière responsable.
+mais une approche responsable suppose de comprendre
+leurs besoins naturels et leur comportement.
+Découvrez pourquoi le pain ne constitue pas une nourriture
+de base adaptée aux pigeons, quelles options alimentaires
+sont plus appropriées et comment l'eau propre,
+de bonnes pratiques de nourrissage et un environnement
+accueillant pour les oiseaux peuvent nous aider
+à prendre soin de la faune de manière responsable.
 </p>
 
 <a href="/fr/blog/feeding-birds-with-care.html">
@@ -723,71 +932,82 @@ Lire l'article →
 </div>
 
 <div class="journal-card">
-<h3>🌿 Bien-être et développement durable</h3>
+
+<h3>🌿 Bien-être et durabilité</h3>
 
 <p>
-Une réflexion sur les liens entre le bien-être personnel,
-les choix de la vie quotidienne et l'environnement qui nous entoure.
+Une réflexion sur le lien entre le bien-être personnel,
+nos choix quotidiens et l'environnement qui nous entoure.
 </p>
 
 <a href="/fr/blog/wellness-and-sustainability.html">
 Lire la réflexion →
 </a>
+
 </div>
 
 <div class="journal-card">
-<h3>🌳 Pourquoi les arbres sont-ils importants ?</h3>
+
+<h3>🌳 Pourquoi les arbres sont importants</h3>
 
 <p>
-Un regard plus attentif sur les arbres, leur environnement vivant
-et les petits détails qui peuvent changer notre façon de les observer.
+Observons de plus près les arbres, leur environnement
+et ces petits détails qui peuvent changer
+notre manière de les regarder.
 </p>
 
 <a href="/fr/blog/why-trees-matter.html">
 Lire le journal →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🙏🌿 Un moment de pleine conscience et de gratitude</h3>
 
 <p>
-Une rencontre paisible avec un varan dans un monastère
-devient une occasion de réfléchir à la pleine conscience,
-à la gratitude et à la bienveillance envers tous les êtres vivants.
+Une rencontre paisible avec un varan dans un centre religieux
+nous invite à réfléchir à la pleine conscience,
+à la gratitude et à la bienveillance envers
+tous les êtres vivants.
 </p>
 
 <a href="/fr/blog/a-moment-of-mindfulness-and-appreciation.html">
 Lire la réflexion →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🔥 Comment prévenir les incendies de forêt</h3>
 
 <p>
-Découvrez des moyens pratiques de réduire les risques d'incendie,
-de protéger les forêts et la faune, ainsi que des sources fiables
-d'informations et de données historiques sur les incendies.
+Découvrez des mesures pratiques pour réduire les risques
+d'incendies de forêt, protéger les forêts et la faune,
+et consulter des ressources fiables sur les incendies
+ainsi que des données historiques.
 </p>
 
 <a href="/fr/blog/how-to-prevent-forest-fires.html">
 Lire l'article →
 </a>
+
 </div>
 
 </div>
 </section>
 
-<!-- GUIDES DE CULTURE -->
+<!-- GROWING GUIDES -->
 
 <section class="section">
 
-<h2>🌱 Guides de jardinage et de culture</h2>
+<h2>🌱 Guides de jardinage</h2>
 
 <p class="section-intro">
-Des guides simples pour apprendre à cultiver des plantes
-et progresser grâce à l'observation directe
+Des guides simples pour cultiver des plantes
+et apprendre grâce à l'observation directe
 et aux expériences du quotidien.
 </p>
 
@@ -812,7 +1032,7 @@ Lire le guide →
 
 <p>
 Des étapes simples pour planter un arbre
-et lui offrir un bon départ dans son nouvel environnement.
+et lui donner un bon départ dans son nouvel environnement.
 </p>
 
 <a href="/fr/blog/how-to-plant-a-tree.html">
@@ -824,8 +1044,9 @@ Lire le guide →
 <h3>🌿 Comment cultiver l'aloe vera</h3>
 
 <p>
-Un guide pratique de culture fondé sur l'observation
-et les gestes simples d'entretien des plantes au quotidien.
+Un guide pratique pour cultiver l'aloe vera
+grâce à une observation attentive
+et à des soins quotidiens.
 </p>
 
 <a href="/fr/blog/how-to-grow-aloe-vera.html">
@@ -836,30 +1057,31 @@ Lire le guide →
 </div>
 
 <p class="section-intro" style="margin-top:25px;">
-D'autres guides de jardinage pourront être ajoutés au fil du temps,
-à mesure que de nouvelles observations et expériences pratiques
-seront partagées.
+D'autres guides de jardinage pourront être ajoutés
+au fil du temps, à mesure que de nouvelles observations
+et expériences pratiques seront partagées.
 </p>
 
 </section>
 
-<!-- PENSÉE FINALE -->
+<!-- CLOSING THOUGHT -->
 
 <section class="simple-thought">
 
-<h2>🌱 Une pensée simple</h2>
+<h2>🌱 Une petite réflexion</h2>
 
 <p>
 Tout ne doit pas nécessairement être fait dans la précipitation.
-Parfois, regarder de plus près quelque chose d'ordinaire
-suffit pour découvrir quelque chose de nouveau.
+Parfois, en observant de plus près quelque chose d'ordinaire,
+nous pouvons découvrir quelque chose de nouveau.
 </p>
 
 </section>
 
+</section>
 </main>
 
-<!-- PIED DE PAGE -->
+<!-- FOOTER -->
 
 <footer>
 
@@ -869,79 +1091,227 @@ suffit pour découvrir quelque chose de nouveau.
 <a href="/fr/nature-connection.html">Connexion avec la nature</a>
 <a href="/fr/blog.html">Journal</a>
 <a href="/fr/apps.html">Applications associées</a>
-<a href="/fr/contact.html">Contact</a>
+<a href="/fr/contact.html">Nous contacter</a>
 </div>
 
 <p>
-&copy; 2026 • Vie en pleine conscience • Nature • Développement durable au quotidien
+&copy; 2026 • Pleine conscience • Choix éthiques • Responsabilité au quotidien
 </p>
 
 </footer>
 
-<!-- LECTURE À VOIX HAUTE -->
+<!-- READ ALOUD: ANDROID-FRIENDLY PAUSE AND RESUME -->
 
 <script>
 (function () {
-    if (!("speechSynthesis" in window)) {
+    "use strict";
+
+    if (!("speechSynthesis" in window) ||
+        !("SpeechSynthesisUtterance" in window)) {
         return;
     }
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "read-aloud-btn";
-    button.textContent = "🔊 Lire à voix haute";
-    button.setAttribute("aria-label", "Lire le journal à voix haute");
+    const synth = window.speechSynthesis;
+    const content = document.getElementById("content-to-read");
 
-    document.body.appendChild(button);
+    if (!content) return;
 
-    let speaking = false;
+    const controls = document.createElement("div");
+    controls.className = "read-aloud-controls";
+    controls.setAttribute("aria-label", "Commandes de lecture vocale");
 
-    button.addEventListener("click", function () {
-        if (speaking) {
-            speechSynthesis.cancel();
-            speaking = false;
-            button.textContent = "🔊 Lire à voix haute";
-            return;
-        }
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.className = "read-aloud-btn";
+    readButton.textContent = "🔊 Lire à voix haute";
 
-        const elements = document.querySelectorAll(
-            "#content-to-read h1, " +
-            "#content-to-read h2, " +
-            "#content-to-read h3, " +
-            "#content-to-read p"
-        );
+    const pauseButton = document.createElement("button");
+    pauseButton.type = "button";
+    pauseButton.className = "read-aloud-btn";
+    pauseButton.textContent = "⏸ Pause";
+    pauseButton.disabled = true;
 
-        const text = Array.from(elements)
-            .map(el => el.innerText.trim())
+    const stopButton = document.createElement("button");
+    stopButton.type = "button";
+    stopButton.className = "read-aloud-btn";
+    stopButton.textContent = "⏹ Arrêter";
+    stopButton.disabled = true;
+
+    controls.appendChild(readButton);
+    controls.appendChild(pauseButton);
+    controls.appendChild(stopButton);
+    document.body.appendChild(controls);
+
+    let sentences = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let sessionId = 0;
+
+    function getReadingText() {
+        const elements = content.querySelectorAll("h1, h2, h3, p");
+
+        return Array.from(elements)
+            .map(function (element) {
+                return element.innerText.trim();
+            })
             .filter(Boolean)
             .join(". ");
+    }
 
-        if (!text) {
+    function splitIntoSentences(text) {
+        return text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+            ?.map(function (sentence) {
+                return sentence.trim();
+            })
+            .filter(Boolean) || [];
+    }
+
+    function updateButtons() {
+        readButton.disabled = isPlaying || isPaused;
+        pauseButton.disabled = !isPlaying && !isPaused;
+        stopButton.disabled = !isPlaying && !isPaused;
+
+        if (isPaused) {
+            readButton.textContent = "🔊 Lecture en pause";
+            pauseButton.textContent = "▶ Reprendre";
+        } else if (isPlaying) {
+            readButton.textContent = "🔊 Lecture en cours...";
+            pauseButton.textContent = "⏸ Pause";
+        } else {
+            readButton.textContent = "🔊 Lire à voix haute";
+            pauseButton.textContent = "⏸ Pause";
+        }
+    }
+
+    function finishReading() {
+        isPlaying = false;
+        isPaused = false;
+        currentIndex = 0;
+        sentences = [];
+        updateButtons();
+    }
+
+    function speakNext(mySession) {
+        if (mySession !== sessionId || isPaused || !isPlaying) {
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        if (currentIndex >= sentences.length) {
+            finishReading();
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            sentences[currentIndex]
+        );
+
         utterance.lang = "fr-FR";
         utterance.rate = 0.95;
-
-        utterance.onstart = function () {
-            speaking = true;
-            button.textContent = "⏹ Arrêter la lecture";
-        };
+        utterance.pitch = 1;
 
         utterance.onend = function () {
-            speaking = false;
-            button.textContent = "🔊 Lire à voix haute";
+            if (mySession !== sessionId || isPaused) return;
+
+            currentIndex++;
+
+            if (currentIndex >= sentences.length) {
+                finishReading();
+            } else {
+                speakNext(mySession);
+            }
         };
 
-        utterance.onerror = function () {
-            speaking = false;
-            button.textContent = "🔊 Lire à voix haute";
+        utterance.onerror = function (event) {
+            if (mySession !== sessionId) return;
+
+            if (event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
+            }
+
+            finishReading();
         };
 
-        speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
+        synth.speak(utterance);
+    }
+
+    function startReading() {
+        if (isPlaying || isPaused) return;
+
+        if (sentences.length === 0) {
+            sentences = splitIntoSentences(getReadingText());
+            currentIndex = 0;
+        }
+
+        if (sentences.length === 0) return;
+
+        sessionId++;
+        const mySession = sessionId;
+
+        isPlaying = true;
+        isPaused = false;
+        updateButtons();
+
+        synth.cancel();
+
+        window.setTimeout(function () {
+            if (mySession === sessionId && isPlaying) {
+                speakNext(mySession);
+            }
+        }, 300);
+    }
+
+    function pauseReading() {
+        if (isPaused) {
+            isPaused = false;
+            isPlaying = true;
+
+            sessionId++;
+            const mySession = sessionId;
+
+            updateButtons();
+            synth.cancel();
+
+            window.setTimeout(function () {
+                if (mySession === sessionId && isPlaying) {
+                    speakNext(mySession);
+                }
+            }, 300);
+
+            return;
+        }
+
+        if (!isPlaying) return;
+
+        sessionId++;
+        isPaused = true;
+        isPlaying = false;
+
+        synth.cancel();
+        updateButtons();
+    }
+
+    function stopReading() {
+        sessionId++;
+        synth.cancel();
+        finishReading();
+    }
+
+    readButton.addEventListener("click", startReading);
+    pauseButton.addEventListener("click", pauseReading);
+    stopButton.addEventListener("click", stopReading);
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden && (isPlaying || isPaused)) {
+            stopReading();
+        }
     });
+
+    window.addEventListener("pagehide", stopReading);
+
+    updateButtons();
+
 })();
 </script>
 
