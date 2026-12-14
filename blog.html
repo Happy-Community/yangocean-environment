@@ -4,37 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Yangocean Journal | Mindful Living, Nature & Everyday Reflections</title>
-
 <title>Yangocean Journal | Mindfulness, Nature &amp; Everyday Reflections</title>
 
-<meta name="description"
-content="Explore personal reflections, nature observations, mindful experiences, ethical choices and everyday responsibility through the Yangocean Journal.">
+<meta name="description" content="Explore personal reflections, nature observations, mindful experiences, ethical choices and everyday responsibility through the Yangocean Journal.">
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://www.yangocean.com/blog.html">
 
 <link rel="alternate" hreflang="en" href="https://www.yangocean.com/blog.html">
 <link rel="alternate" hreflang="ms" href="https://www.yangocean.com/ms/blog.html">
-<link rel="alternate" hreflang="zh" href="https://www.yangocean.com/zh/blog.html">
+<link rel="alternate" hreflang="zh-CN" href="https://www.yangocean.com/zh/blog.html">
 <link rel="alternate" hreflang="fr" href="https://www.yangocean.com/fr/blog.html">
 <link rel="alternate" hreflang="es" href="https://www.yangocean.com/es/blog.html">
 <link rel="alternate" hreflang="my" href="https://www.yangocean.com/my/blog.html">
 <link rel="alternate" hreflang="x-default" href="https://www.yangocean.com/blog.html">
 
-<meta property="og:title"
-content="Yangocean Journal | Mindful Living, Nature & Everyday Reflections">
-<meta property="og:description"
-content="Reflections and observations about mindful living, nature, sustainability, wildlife and everyday experiences.">
+<meta property="og:title" content="Yangocean Journal | Mindfulness, Nature &amp; Everyday Reflections">
+<meta property="og:description" content="Reflections and observations about mindful living, nature, sustainability, wildlife and everyday experiences.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.yangocean.com/blog.html">
 <meta property="og:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title"
-content="Yangocean Journal | Mindful Living, Nature & Everyday Reflections">
-<meta name="twitter:description"
-content="Reflections and observations about mindful living, nature, sustainability and everyday experiences.">
+<meta name="twitter:title" content="Yangocean Journal | Mindfulness, Nature &amp; Everyday Reflections">
+<meta name="twitter:description" content="Reflections and observations about mindful living, nature, sustainability and everyday experiences.">
 <meta name="twitter:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="google-adsense-account" content="ca-pub-6929570744326515">
@@ -338,6 +331,14 @@ main {
     flex-grow: 1;
 }
 
+.journal-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
 .journal-card a {
     color: var(--green);
     font-weight: bold;
@@ -436,21 +437,40 @@ footer p {
     margin-top: 15px;
 }
 
-/* READ ALOUD BUTTON */
+/* READ ALOUD CONTROLS */
+
+.read-aloud-controls {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px;
+    max-width: calc(100% - 32px);
+}
 
 .read-aloud-btn {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9999;
-    padding: 11px 16px;
+    padding: 10px 13px;
     border: 1px solid #d5dfd3;
     border-radius: 10px;
     background: var(--white);
     color: var(--green);
     font-weight: bold;
+    font-size: 0.88rem;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+}
+
+.read-aloud-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.read-aloud-btn:focus-visible {
+    outline: 3px solid #8bb58d;
+    outline-offset: 3px;
 }
 
 /* RESPONSIVE */
@@ -487,7 +507,7 @@ footer p {
 
 @media (max-width: 600px) {
     main {
-        padding: 20px 15px 55px;
+        padding: 20px 15px 90px;
     }
 
     .hero {
@@ -530,8 +550,22 @@ footer p {
     .about-journal {
         padding: 22px;
     }
+
+    .read-aloud-controls {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .read-aloud-btn {
+        padding: 9px 10px;
+        font-size: 0.78rem;
+    }
 }
 </style>
+
 <!-- Google AdSense -->
 <script async
 src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
@@ -593,6 +627,7 @@ crossorigin="anonymous"></script>
 <a href="/es/">ES</a>
 <a href="/my/">မြန်မာ</a>
 </div>
+
 <a href="/search.html">Search</a>
 </nav>
 
@@ -646,7 +681,7 @@ ordinary life.
 </p>
 
 </section>
-    
+
 <!-- LATEST JOURNAL ENTRIES -->
 
 <section class="section">
@@ -657,85 +692,81 @@ ordinary life.
 Discover the newest reflection first, followed by earlier journal entries.
 </p>
 
-<!--
-FEATURED ARTICLE:
-When a new journal article is published, place its featured card here.
-Move the previous featured article into the journal-grid below.
--->
-
 <!-- FEATURED ARTICLE: APPAMADA VIHARI CENTRE -->
 
 <div class="featured-article">
 
-    <img
-        class="featured-image"
-        src="/images/appamada-garden-path.jpg"
-        alt="A peaceful garden path surrounded by lush greenery">
+<img
+    class="featured-image"
+    src="https://www.yangocean.com/images/appamada-garden-path.jpg"
+    alt="A peaceful garden path surrounded by lush greenery"
+    loading="eager"
+    fetchpriority="high">
 
-    <div class="featured-content">
+<div class="featured-content">
 
-        <span class="featured-label">
-            🌟 Featured Journal Entry
-        </span>
+<span class="featured-label">
+    🌟 Featured Journal Entry
+</span>
 
-        <h3>🌿 Beyond Happiness, There Is Tranquillity</h3>
+<h3>🌿 Beyond Happiness, There Is Tranquillity</h3>
 
-        <p>
-            A peaceful visit to Appamada Vihari Centre in
-            Balik Pulau, Penang, became a gentle reminder
-            to slow down and appreciate the beauty around us.
-            From quiet country lanes and lush greenery to
-            the peaceful monastery surroundings, the journey
-            offered moments of calm and reflection.
-        </p>
+<p>
+A peaceful visit to Appamada Vihari Centre in
+Balik Pulau, Penang, became a gentle reminder
+to slow down and appreciate the beauty around us.
+From quiet country lanes and lush greenery to
+the peaceful monastery surroundings, the journey
+offered moments of calm and reflection.
+</p>
 
-        <p>
-            Happiness brings joy, but perhaps beyond happiness
-            there is something deeper — tranquillity, a quiet
-            peace within ourselves.
-        </p>
+<p>
+Happiness brings joy, but perhaps beyond happiness
+there is something deeper — tranquillity, a quiet
+peace within ourselves.
+</p>
 
-        <a class="read-link"
-           href="/blog/appamada-vihari-centre.html">
-            Read More →
-        </a>
+<a class="read-link"
+   href="/blog/appamada-vihari-centre.html">
+    Read More →
+</a>
 
-    </div>
+</div>
 </div>
 
 <!-- SHARED JOURNEY OF MINDFULNESS -->
 
 <section class="about-journal" style="margin-bottom: 32px;">
 
-    <h2>🌿 A Shared Journey of Mindfulness</h2>
+<h2>🌿 A Shared Journey of Mindfulness</h2>
 
-    <p>
-        At Yangocean, we believe mindfulness can be part
-        of everyday life — in the way we think, speak,
-        listen, work and relate to others.
-    </p>
+<p>
+At Yangocean, we believe mindfulness can be part
+of everyday life — in the way we think, speak,
+listen, work and relate to others.
+</p>
 
-    <p>
-        We are pleased to share selected musical creations
-        by Dr. Phang Cheng Kar, a Malaysian psychiatrist
-        and mindfulness educator, who uses music as another
-        way to make mindfulness more accessible and engaging.
-    </p>
+<p>
+We are pleased to share selected musical creations
+by Dr. Phang Cheng Kar, a Malaysian psychiatrist
+and mindfulness educator, who uses music as another
+way to make mindfulness more accessible and engaging.
+</p>
 
-    <p>
-        His songs offer little moments of reflection,
-        inviting us to slow down, reconnect with the present
-        and bring greater awareness into our daily experiences.
-    </p>
+<p>
+His songs offer little moments of reflection,
+inviting us to slow down, reconnect with the present
+and bring greater awareness into our daily experiences.
+</p>
 
-    <p>
-        We hope you enjoy listening and find something
-        meaningful in these musical moments.
-    </p>
+<p>
+We hope you enjoy listening and find something
+meaningful in these musical moments.
+</p>
 
-    <p style="font-size: 0.9em; color: #666;">
-        <em>Shared with the creator's permission.</em>
-    </p>
+<p style="font-size: 0.9em; color: #666;">
+<em>Shared with the creator's permission.</em>
+</p>
 
 </section>
 
@@ -743,111 +774,118 @@ Move the previous featured article into the journal-grid below.
 
 <section class="section">
 
-    <h2>🎵 Seven Days, Seven Moments</h2>
+<h2>🎵 Seven Days, Seven Moments</h2>
 
-    <p class="section-intro">
-        A little music for each day of the week.
-        Take a moment to pause, appreciate the present
-        and enjoy these musical creations shared with permission.
-    </p>
+<p class="section-intro">
+A little music for each day of the week.
+Take a moment to pause, appreciate the present
+and enjoy these musical creations shared with permission.
+</p>
 
-    <div class="journal-grid">
+<div class="journal-grid">
 
-        <div class="journal-card">
-            <h3>🌿 Monday</h3>
-            <p><strong>Here and Now</strong></p>
-            <p>A gentle reminder to appreciate the present moment.</p>
-            <a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Listen to the Song →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌿 Monday</h3>
+<p><strong>Here and Now</strong></p>
+<p>A gentle reminder to appreciate the present moment.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Listen to the Song →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🌱 Tuesday</h3>
-            <p>Take a moment to enjoy today's music.</p>
-            <a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Listen to the Song →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌱 Tuesday</h3>
+<p>Take a moment to enjoy today's music.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Listen to the Song →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🌼 Wednesday</h3>
-            <p>A little music to accompany your day.</p>
-            <a href="https://www.youtube.com/shorts/PxV5xyrB_YM"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Listen to the Song →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌼 Wednesday</h3>
+<p>A little music to accompany your day.</p>
+<a href="https://www.youtube.com/shorts/PxV5xyrB_YM"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Listen to the Song →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🌻 Thursday</h3>
-            <p>Pause, listen and enjoy the moment.</p>
-            <a href="https://www.youtube.com/shorts/q3dOBaI-AFI"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Listen to the Song →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌻 Thursday</h3>
+<p>Pause, listen and enjoy the moment.</p>
+<a href="https://www.youtube.com/shorts/q3dOBaI-AFI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Listen to the Song →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🍃 Friday</h3>
-            <p>Let music bring a little inspiration to your day.</p>
-            <a href="https://www.youtube.com/shorts/vj_2IWWWemo"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Watch and Listen →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🍃 Friday</h3>
+<p>Let music bring a little inspiration to your day.</p>
+<a href="https://www.youtube.com/shorts/vj_2IWWWemo"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Watch and Listen →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🌺 Saturday</h3>
-            <p>Make some space to slow down and enjoy.</p>
-            <a href="https://www.youtube.com/shorts/qyTL9upEpp0"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Watch and Listen →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌺 Saturday</h3>
+<p>Make some space to slow down and enjoy.</p>
+<a href="https://www.youtube.com/shorts/qyTL9upEpp0"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Watch and Listen →
+</a>
+</div>
 
-        <div class="journal-card">
-            <h3>🌳 Sunday</h3>
-            <p>End the week with a moment of music and reflection.</p>
-            <a href="https://www.youtube.com/shorts/YMiRW1is2fI"
-               target="_blank" rel="noopener noreferrer">
-                🎧 Watch and Listen →
-            </a>
-        </div>
+<div class="journal-card">
+<h3>🌳 Sunday</h3>
+<p>End the week with a moment of music and reflection.</p>
+<a href="https://www.youtube.com/shorts/YMiRW1is2fI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Watch and Listen →
+</a>
+</div>
 
-    </div>
+</div>
 
-    <p class="section-intro" style="margin-top:25px;">
-        Music shared with permission from its creator.
-        More about the creator and his work may be introduced later.
-    </p>
+<p class="section-intro" style="margin-top:25px;">
+Music shared with permission from its creator.
+More about the creator and his work may be introduced later.
+</p>
 
 </section>
 
 <!-- OLDER JOURNAL ENTRIES -->
 
+<section class="section">
+
+<h2>📚 Older Journal Entries</h2>
+
+<div class="journal-grid">
+
 <div class="journal-card">
 
-    <img
-        src="/images/Kind Woman Feeding Stray Animals.png"
-        alt="Caring for stray dogs and cats">
+<img
+    src="/images/Kind Woman Feeding Stray Animals.png"
+    alt="Caring for stray dogs and cats"
+    loading="lazy">
 
-    <h3>🐕🐈 Feeding Stray Dogs and Cats with Kindness and Responsibility</h3>
+<h3>🐕🐈 Feeding Stray Dogs and Cats with Kindness and Responsibility</h3>
 
-    <p>
-        Caring for stray dogs and cats is an expression of compassion,
-        but responsible kindness goes beyond feeding. Discover how
-        suitable food, clean feeding areas, good hygiene and humane
-        animal welfare practices can help protect both animals and
-        the community.
-    </p>
+<p>
+Caring for stray dogs and cats is an expression of compassion,
+but responsible kindness goes beyond feeding. Discover how
+suitable food, clean feeding areas, good hygiene and humane
+animal welfare practices can help protect both animals and
+the community.
+</p>
 
-    <a class="read-link"
-       href="/blog/feeding-stray-dogs-and-cats.html">
-        Read the Article →
-    </a>
+<a class="read-link"
+   href="/blog/feeding-stray-dogs-and-cats.html">
+    Read the Article →
+</a>
 
 </div>
 
@@ -871,6 +909,7 @@ Read the Article →
 </div>
 
 <div class="journal-card">
+
 <h3>🌿 Wellness &amp; Sustainability</h3>
 
 <p>
@@ -881,9 +920,11 @@ everyday choices and the environment around us.
 <a href="/blog/wellness-and-sustainability.html">
 Read the Reflection →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🌳 Why Trees Matter</h3>
 
 <p>
@@ -894,9 +935,11 @@ details that can change the way we notice them.
 <a href="/blog/why-trees-matter.html">
 Read the Journal →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🙏🌿 A Moment of Mindfulness and Appreciation</h3>
 
 <p>
@@ -908,9 +951,11 @@ towards all living beings.
 <a href="/blog/a-moment-of-mindfulness-and-appreciation.html">
 Read the Reflection →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🔥 How to Prevent Forest Fires</h3>
 
 <p>
@@ -922,6 +967,7 @@ and historical data.
 <a href="/blog/how-to-prevent-forest-fires.html">
 Read the Article →
 </a>
+
 </div>
 
 </div>
@@ -1001,6 +1047,7 @@ something ordinary is enough to notice something new.
 
 </section>
 
+</section>
 </main>
 
 <!-- FOOTER -->
@@ -1022,70 +1069,244 @@ something ordinary is enough to notice something new.
 
 </footer>
 
-<!-- READ ALOUD -->
+<!-- READ ALOUD: ANDROID-FRIENDLY PAUSE AND RESUME -->
 
 <script>
 (function () {
-    if (!("speechSynthesis" in window)) {
+    "use strict";
+
+    if (!("speechSynthesis" in window) ||
+        !("SpeechSynthesisUtterance" in window)) {
         return;
     }
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "read-aloud-btn";
-    button.textContent = "🔊 Read Aloud";
-    button.setAttribute("aria-label", "Read the Journal aloud");
+    const synth = window.speechSynthesis;
 
-    document.body.appendChild(button);
+    const content = document.getElementById("content-to-read");
 
-    let speaking = false;
+    if (!content) {
+        return;
+    }
 
-    button.addEventListener("click", function () {
-        if (speaking) {
-            speechSynthesis.cancel();
-            speaking = false;
-            button.textContent = "🔊 Read Aloud";
-            return;
-        }
+    const controls = document.createElement("div");
+    controls.className = "read-aloud-controls";
+    controls.setAttribute("aria-label", "Read aloud controls");
 
-        const elements = document.querySelectorAll(
-            "#content-to-read h1, " +
-            "#content-to-read h2, " +
-            "#content-to-read h3, " +
-            "#content-to-read p"
-        );
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.className = "read-aloud-btn";
+    readButton.textContent = "🔊 Read Aloud";
 
-        const text = Array.from(elements)
-            .map(el => el.innerText.trim())
+    const pauseButton = document.createElement("button");
+    pauseButton.type = "button";
+    pauseButton.className = "read-aloud-btn";
+    pauseButton.textContent = "⏸ Pause";
+    pauseButton.disabled = true;
+
+    const stopButton = document.createElement("button");
+    stopButton.type = "button";
+    stopButton.className = "read-aloud-btn";
+    stopButton.textContent = "⏹ Stop";
+    stopButton.disabled = true;
+
+    controls.appendChild(readButton);
+    controls.appendChild(pauseButton);
+    controls.appendChild(stopButton);
+    document.body.appendChild(controls);
+
+    let sentences = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let sessionId = 0;
+
+    function getReadingText() {
+        const elements = content.querySelectorAll("h1, h2, h3, p");
+
+        return Array.from(elements)
+            .map(function (element) {
+                return element.innerText.trim();
+            })
             .filter(Boolean)
             .join(". ");
+    }
 
-        if (!text) {
+    function splitIntoSentences(text) {
+        return text.match(/[^.!?。！？]+[.!?。！？]?/g)
+            ?.map(function (sentence) {
+                return sentence.trim();
+            })
+            .filter(Boolean) || [];
+    }
+
+    function updateButtons() {
+        readButton.disabled = isPlaying || isPaused;
+        pauseButton.disabled = !isPlaying;
+        stopButton.disabled = !isPlaying && !isPaused;
+
+        if (isPaused) {
+            readButton.textContent = "🔊 Reading Paused";
+            pauseButton.textContent = "▶ Resume";
+        } else if (isPlaying) {
+            readButton.textContent = "🔊 Reading...";
+            pauseButton.textContent = "⏸ Pause";
+        } else {
+            readButton.textContent = "🔊 Read Aloud";
+            pauseButton.textContent = "⏸ Pause";
+        }
+    }
+
+    function finishReading() {
+        isPlaying = false;
+        isPaused = false;
+        currentIndex = 0;
+        sentences = [];
+        updateButtons();
+    }
+
+    function speakNext(mySession) {
+        if (mySession !== sessionId ||
+            isPaused ||
+            !isPlaying) {
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        if (currentIndex >= sentences.length) {
+            finishReading();
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            sentences[currentIndex]
+        );
+
         utterance.lang = "en-US";
         utterance.rate = 0.95;
-
-        utterance.onstart = function () {
-            speaking = true;
-            button.textContent = "⏹ Stop Reading";
-        };
+        utterance.pitch = 1;
 
         utterance.onend = function () {
-            speaking = false;
-            button.textContent = "🔊 Read Aloud";
+            if (mySession !== sessionId || isPaused) {
+                return;
+            }
+
+            currentIndex++;
+
+            if (currentIndex >= sentences.length) {
+                finishReading();
+            } else {
+                speakNext(mySession);
+            }
         };
 
-        utterance.onerror = function () {
-            speaking = false;
-            button.textContent = "🔊 Read Aloud";
+        utterance.onerror = function (event) {
+            if (mySession !== sessionId) {
+                return;
+            }
+
+            if (event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
+            }
+
+            finishReading();
         };
 
-        speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
+        synth.speak(utterance);
+    }
+
+    function startReading() {
+        if (isPlaying || isPaused) {
+            return;
+        }
+
+        if (sentences.length === 0) {
+            sentences = splitIntoSentences(getReadingText());
+            currentIndex = 0;
+        }
+
+        if (sentences.length === 0) {
+            return;
+        }
+
+        sessionId++;
+        const mySession = sessionId;
+
+        isPlaying = true;
+        isPaused = false;
+
+        updateButtons();
+
+        synth.cancel();
+
+        // A short delay gives Android time to clear
+        // the previous speech queue before restarting.
+        window.setTimeout(function () {
+            if (mySession === sessionId && isPlaying) {
+                speakNext(mySession);
+            }
+        }, 150);
+    }
+
+    function pauseReading() {
+        if (isPaused) {
+            // Resume from the saved sentence.
+            // Do not rely on native speechSynthesis.resume().
+            isPaused = false;
+            isPlaying = true;
+
+            sessionId++;
+            const mySession = sessionId;
+
+            updateButtons();
+            synth.cancel();
+
+            window.setTimeout(function () {
+                if (mySession === sessionId && isPlaying) {
+                    speakNext(mySession);
+                }
+            }, 150);
+
+            return;
+        }
+
+        if (!isPlaying) {
+            return;
+        }
+
+        // Invalidate callbacks from the cancelled utterance.
+        sessionId++;
+
+        isPaused = true;
+        isPlaying = false;
+
+        synth.cancel();
+        updateButtons();
+    }
+
+    function stopReading() {
+        // Invalidate all pending speech callbacks and timers.
+        sessionId++;
+
+        synth.cancel();
+
+        finishReading();
+    }
+
+    readButton.addEventListener("click", startReading);
+    pauseButton.addEventListener("click", pauseReading);
+    stopButton.addEventListener("click", stopReading);
+
+    // Stop speech when the page is being hidden or left.
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden && (isPlaying || isPaused)) {
+            stopReading();
+        }
     });
+
+    window.addEventListener("pagehide", stopReading);
+
+    updateButtons();
+
 })();
 </script>
 
