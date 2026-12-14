@@ -16,7 +16,7 @@
     <meta property="og:title" content="Beyond Happiness, There Is Tranquillity | Yangocean">
     <meta property="og:description" content="A peaceful visit to Appamada Vihari Centre in Balik Pulau, Penang, and a reflection on finding tranquillity beyond happiness.">
     <meta property="og:url" content="https://www.yangocean.com/blog/appamada-vihari-centre.html">
-    <meta property="og:image" content="https://www.yangocean.com/images/appamada-garden-path.jpg">
+    <meta property="og:image" content="https://www.yangocean.com/images/appamada-stream.jpg">
 
     <link rel="stylesheet" href="/styles.css">
 
@@ -80,7 +80,12 @@
             font-size: 1.1em;
         }
 
+        /* READ ALOUD CONTROLS */
+
         .read-aloud-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             margin: 20px 0 30px;
         }
 
@@ -92,16 +97,26 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 1em;
+            min-height: 44px;
         }
 
-        .read-aloud-controls button:hover {
+        .read-aloud-controls button:hover:not(:disabled) {
             background: #1e4332;
+        }
+
+        .read-aloud-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         @media (max-width: 600px) {
             .journal-container {
                 margin: 25px auto;
                 padding: 0 16px;
+            }
+
+            .read-aloud-controls button {
+                padding: 10px 14px;
             }
         }
     </style>
@@ -113,6 +128,7 @@
     <header>
         <div class="container">
             <a href="/" class="site-logo">Yangocean</a>
+
             <div class="tagline">
                 Mindfulness • Ethical Choices • Everyday Responsibility
             </div>
@@ -129,22 +145,24 @@
     <!-- MAIN ARTICLE -->
     <main class="journal-container">
 
+        <!-- READ ALOUD CONTROLS -->
+        <div class="read-aloud-controls">
 
-<div class="read-aloud-controls">
-    <button id="readAloudButton" type="button">
-        🔊 Read Aloud
-    </button>
+            <button id="readAloudButton" type="button">
+                🔊 Read Aloud
+            </button>
 
-    <button id="pauseResumeButton" type="button" disabled>
-        ⏸ Pause
-    </button>
+            <button id="pauseResumeButton" type="button" disabled>
+                ⏸ Pause
+            </button>
 
-    <button id="stopReadingButton" type="button" disabled>
-        ⏹ Stop
-    </button>
-</div>
+            <button id="stopReadingButton" type="button" disabled>
+                ⏹ Stop
+            </button>
 
+        </div>
 
+        <!-- ARTICLE CONTENT -->
         <div id="content-to-read">
 
             <article class="journal-article">
@@ -284,68 +302,266 @@
     <!-- FOOTER -->
     <footer>
         <div class="container">
+
             <p>
                 © 2026 Yangocean • Mindfulness • Ethical Choices •
                 Everyday Responsibility
             </p>
+
             <p>
                 <a href="/about.html">About</a> |
                 <a href="/privacy.html">Privacy</a> |
                 <a href="/contact.html">Contact</a>
             </p>
+
         </div>
     </footer>
 
-    <!-- READ ALOUD -->
+    <!-- READ ALOUD: ANDROID-FRIENDLY PAUSE AND RESUME -->
+
     <script>
-        const readAloudButton =
+    (function () {
+        "use strict";
+
+        if (!("speechSynthesis" in window) ||
+            !("SpeechSynthesisUtterance" in window)) {
+            return;
+        }
+
+        const readButton =
             document.getElementById("readAloudButton");
 
-        let speechUtterance = null;
-        let isReading = false;
+        const pauseButton =
+            document.getElementById("pauseResumeButton");
 
-        readAloudButton.addEventListener("click", function () {
-            if (!("speechSynthesis" in window)) {
-                alert("Read Aloud is not supported by this browser.");
+        const stopButton =
+            document.getElementById("stopReadingButton");
+
+        const article =
+            document.querySelector("#content-to-read article");
+
+        if (!readButton || !pauseButton ||
+            !stopButton || !article) {
+            return;
+        }
+
+        const synth = window.speechSynthesis;
+
+        let sentences = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isPaused = false;
+        let sessionId = 0;
+        let nextTimer = null;
+        let startTimer = null;
+
+        function clearTimers() {
+            clearTimeout(nextTimer);
+            clearTimeout(startTimer);
+        }
+
+        function updateButtons() {
+
+            readButton.disabled = isPlaying || isPaused;
+
+            pauseButton.disabled = !isPlaying && !isPaused;
+
+            stopButton.disabled = !isPlaying && !isPaused;
+
+            if (isPaused) {
+
+                readButton.textContent = "🔊 Reading Paused";
+                pauseButton.textContent = "▶ Resume";
+
+            } else if (isPlaying) {
+
+                readButton.textContent = "🔊 Reading...";
+                pauseButton.textContent = "⏸ Pause";
+
+            } else {
+
+                readButton.textContent = "🔊 Read Aloud";
+                pauseButton.textContent = "⏸ Pause";
+
+            }
+        }
+
+        function finishReading() {
+
+            clearTimers();
+
+            isPlaying = false;
+            isPaused = false;
+
+            currentIndex = 0;
+            sentences = [];
+
+            updateButtons();
+        }
+
+        function speakCurrentSentence(id) {
+
+            if (id !== sessionId ||
+                isPaused ||
+                !isPlaying) {
                 return;
             }
 
-            if (isReading) {
-                window.speechSynthesis.cancel();
-                isReading = false;
-                readAloudButton.textContent = "🔊 Read Aloud";
+            if (currentIndex >= sentences.length) {
+
+                finishReading();
                 return;
             }
 
-            const article =
-                document.querySelector("#content-to-read article");
+            const utterance =
+                new SpeechSynthesisUtterance(
+                    sentences[currentIndex]
+                );
 
-            if (!article) return;
+            utterance.lang = "en-US";
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
 
-            const text = article.innerText;
+            utterance.onend = function () {
 
-            window.speechSynthesis.cancel();
+                if (id !== sessionId ||
+                    isPaused ||
+                    !isPlaying) {
+                    return;
+                }
 
-            speechUtterance = new SpeechSynthesisUtterance(text);
-            speechUtterance.lang = "en-US";
-            speechUtterance.rate = 0.95;
-            speechUtterance.pitch = 1;
+                currentIndex++;
 
-            speechUtterance.onend = function () {
-                isReading = false;
-                readAloudButton.textContent = "🔊 Read Aloud";
+                nextTimer = setTimeout(function () {
+
+                    speakCurrentSentence(id);
+
+                }, 100);
             };
 
-            speechUtterance.onerror = function () {
-                isReading = false;
-                readAloudButton.textContent = "🔊 Read Aloud";
+            utterance.onerror = function (event) {
+
+                if (id !== sessionId) {
+                    return;
+                }
+
+                if (event.error === "canceled" ||
+                    event.error === "interrupted") {
+                    return;
+                }
+
+                finishReading();
             };
 
-            isReading = true;
-            readAloudButton.textContent = "⏹ Stop Reading";
+            synth.speak(utterance);
+        }
 
-            window.speechSynthesis.speak(speechUtterance);
+        function startSpeech(id) {
+
+            if (id !== sessionId ||
+                isPaused ||
+                !isPlaying) {
+                return;
+            }
+
+            speakCurrentSentence(id);
+        }
+
+        readButton.addEventListener("click", function () {
+
+            if (isPlaying || isPaused) {
+                return;
+            }
+
+            const text = article.innerText
+                .replace(/\s+/g, " ")
+                .trim();
+
+            if (!text) {
+                return;
+            }
+
+            sentences =
+                text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+
+            currentIndex = 0;
+
+            isPlaying = true;
+            isPaused = false;
+
+            sessionId++;
+
+            const id = sessionId;
+
+            clearTimers();
+            synth.cancel();
+
+            updateButtons();
+
+            startTimer = setTimeout(function () {
+
+                startSpeech(id);
+
+            }, 300);
         });
+
+        pauseButton.addEventListener("click", function () {
+
+            if (isPlaying) {
+
+                isPaused = true;
+                isPlaying = false;
+
+                sessionId++;
+
+                clearTimers();
+                synth.cancel();
+
+                updateButtons();
+
+            } else if (isPaused) {
+
+                isPaused = false;
+                isPlaying = true;
+
+                sessionId++;
+
+                const id = sessionId;
+
+                updateButtons();
+
+                startTimer = setTimeout(function () {
+
+                    startSpeech(id);
+
+                }, 300);
+            }
+        });
+
+        stopButton.addEventListener("click", function () {
+
+            sessionId++;
+
+            clearTimers();
+            synth.cancel();
+
+            finishReading();
+        });
+
+        window.addEventListener("pagehide", function () {
+
+            sessionId++;
+
+            clearTimers();
+            synth.cancel();
+
+            isPlaying = false;
+            isPaused = false;
+        });
+
+        updateButtons();
+
+    })();
     </script>
 
 </body>
