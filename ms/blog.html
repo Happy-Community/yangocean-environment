@@ -4,44 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Jurnal Yangocean | Kehidupan Berkesedaran, Alam Semula Jadi & Refleksi Harian</title>
+<title>Jurnal Yangocean | Kesedaran Minda, Alam Semula Jadi &amp; Refleksi Kehidupan</title>
 
-<meta name="description"
-content="Terokai refleksi Jurnal Yangocean tentang kehidupan berkesedaran, alam semula jadi, kelestarian, hidupan liar dan pengalaman harian, serta panduan praktikal untuk menanam tumbuhan.">
-
+<meta name="description" content="Terokai refleksi peribadi, pemerhatian alam semula jadi, pengalaman penuh kesedaran, pilihan beretika dan tanggungjawab harian melalui Jurnal Yangocean.">
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://www.yangocean.com/ms/blog.html">
 
 <link rel="alternate" hreflang="en" href="https://www.yangocean.com/blog.html">
 <link rel="alternate" hreflang="ms" href="https://www.yangocean.com/ms/blog.html">
-<link rel="alternate" hreflang="zh" href="https://www.yangocean.com/zh/blog.html">
+<link rel="alternate" hreflang="zh-CN" href="https://www.yangocean.com/zh/blog.html">
 <link rel="alternate" hreflang="fr" href="https://www.yangocean.com/fr/blog.html">
 <link rel="alternate" hreflang="es" href="https://www.yangocean.com/es/blog.html">
 <link rel="alternate" hreflang="my" href="https://www.yangocean.com/my/blog.html">
 <link rel="alternate" hreflang="x-default" href="https://www.yangocean.com/blog.html">
 
-<meta property="og:title"
-content="Jurnal Yangocean | Kehidupan Berkesedaran, Alam Semula Jadi & Refleksi Harian">
-<meta property="og:description"
-content="Refleksi dan pemerhatian tentang kehidupan berkesedaran, alam semula jadi, kelestarian, hidupan liar dan pengalaman harian.">
+<meta property="og:title" content="Jurnal Yangocean | Kesedaran Minda, Alam Semula Jadi &amp; Refleksi Kehidupan">
+<meta property="og:description" content="Refleksi dan pemerhatian tentang kehidupan penuh kesedaran, alam semula jadi, kelestarian, hidupan liar dan pengalaman harian.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.yangocean.com/ms/blog.html">
 <meta property="og:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title"
-content="Jurnal Yangocean | Kehidupan Berkesedaran, Alam Semula Jadi & Refleksi Harian">
-<meta name="twitter:description"
-content="Refleksi dan pemerhatian tentang kehidupan berkesedaran, alam semula jadi, kelestarian dan pengalaman harian.">
+<meta name="twitter:title" content="Jurnal Yangocean | Kesedaran Minda, Alam Semula Jadi &amp; Refleksi Kehidupan">
+<meta name="twitter:description" content="Refleksi dan pemerhatian tentang kehidupan penuh kesedaran, alam semula jadi, kelestarian dan pengalaman harian.">
 <meta name="twitter:image" content="https://www.yangocean.com/images/yangocean-og.jpg">
 
 <meta name="google-adsense-account" content="ca-pub-6929570744326515">
-
-<!-- Google AdSense -->
-<script async
-src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
-crossorigin="anonymous"></script>
 
 <style>
 * {
@@ -342,6 +331,14 @@ main {
     flex-grow: 1;
 }
 
+.journal-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
 .journal-card a {
     color: var(--green);
     font-weight: bold;
@@ -440,21 +437,40 @@ footer p {
     margin-top: 15px;
 }
 
-/* READ ALOUD BUTTON */
+/* READ ALOUD CONTROLS */
+
+.read-aloud-controls {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 7px;
+    max-width: calc(100% - 32px);
+}
 
 .read-aloud-btn {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9999;
-    padding: 11px 16px;
+    padding: 10px 13px;
     border: 1px solid #d5dfd3;
     border-radius: 10px;
     background: var(--white);
     color: var(--green);
     font-weight: bold;
+    font-size: 0.88rem;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+}
+
+.read-aloud-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.read-aloud-btn:focus-visible {
+    outline: 3px solid #8bb58d;
+    outline-offset: 3px;
 }
 
 /* RESPONSIVE */
@@ -491,7 +507,7 @@ footer p {
 
 @media (max-width: 600px) {
     main {
-        padding: 20px 15px 55px;
+        padding: 20px 15px 90px;
     }
 
     .hero {
@@ -534,8 +550,27 @@ footer p {
     .about-journal {
         padding: 22px;
     }
+
+    .read-aloud-controls {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .read-aloud-btn {
+        padding: 9px 10px;
+        font-size: 0.78rem;
+    }
 }
 </style>
+
+<!-- Google AdSense -->
+<script async
+src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
+crossorigin="anonymous"></script>
+
 </head>
 
 <body>
@@ -548,7 +583,7 @@ footer p {
 <div>
 <a href="/ms/" class="logo">Yangocean</a>
 <div class="tagline">
-Kehidupan Berkesedaran • Hubungan dengan Alam Semula Jadi • Kelestarian
+    Kesedaran Minda • Pilihan Beretika • Tanggungjawab Seharian
 </div>
 </div>
 
@@ -556,12 +591,12 @@ Kehidupan Berkesedaran • Hubungan dengan Alam Semula Jadi • Kelestarian
 <a href="/ms/">Laman Utama</a>
 
 <div class="dropdown">
-<button class="dropbtn">🌿 Kehidupan Berkesedaran ▾</button>
+<button class="dropbtn">🌿 Kehidupan Penuh Kesedaran ▾</button>
 <div class="dropdown-content">
 <a href="/ms/mindfulness.html">🧘 Kesedaran Minda &amp; Dhamma</a>
-<a href="/ms/mindful-ethical-living.html">🌱 Kehidupan Berkesedaran &amp; Beretika</a>
-<a href="/ms/mindful-eating.html">🥗 Pemakanan Berkesedaran</a>
-<a href="/ms/mindful-food.html">🍎 Makanan Berkesedaran &amp; Video Makanan</a>
+<a href="/ms/mindful-ethical-living.html">🌱 Kehidupan Penuh Kesedaran &amp; Beretika</a>
+<a href="/ms/mindful-eating.html">🥗 Pemakanan Penuh Kesedaran</a>
+<a href="/ms/mindful-food.html">🍎 Makanan &amp; Video Pemakanan Penuh Kesedaran</a>
 </div>
 </div>
 
@@ -580,7 +615,7 @@ Kehidupan Berkesedaran • Hubungan dengan Alam Semula Jadi • Kelestarian
 <a href="/ms/apps.html">📱 Semua Aplikasi Berkaitan</a>
 <a href="/ms/apps.html#eft">🌿 Aplikasi Yangocean</a>
 <a href="/ms/apps.html#healthy-body">❤️ QuQu Healthy Body</a>
-<a href="/ms/apps.html#duidui-fit">🏃 DuoFit</a>
+<a href="/ms/apps.html#duidui-fit">🏃 DuoDuo Fit</a>
 </div>
 </div>
 
@@ -592,6 +627,7 @@ Kehidupan Berkesedaran • Hubungan dengan Alam Semula Jadi • Kelestarian
 <a href="/es/">ES</a>
 <a href="/my/">မြန်မာ</a>
 </div>
+
 <a href="/ms/search.html">Cari</a>
 </nav>
 
@@ -608,15 +644,17 @@ Kehidupan Berkesedaran • Hubungan dengan Alam Semula Jadi • Kelestarian
 <h1>📝 Jurnal Yangocean</h1>
 
 <p>
-Refleksi, pemerhatian dan kisah ringkas tentang kehidupan berkesedaran,
-alam semula jadi, kelestarian, hidupan liar dan pengalaman harian.
+Refleksi, pemerhatian dan kisah ringkas tentang kehidupan
+penuh kesedaran, alam semula jadi, kelestarian,
+hidupan liar dan pengalaman harian.
 </p>
 
 <p>
 Kadangkala pemerhatian kecil — seekor burung, sebatang pokok,
-hidangan makanan, tumbuhan yang sedang membesar atau detik yang tenang —
-boleh mencetuskan renungan yang lebih mendalam tentang cara kita hidup
-dan berhubung dengan dunia di sekeliling kita.
+hidangan makanan, tumbuhan yang sedang membesar atau
+saat yang tenang — boleh mencetuskan renungan yang lebih mendalam
+tentang cara kita menjalani kehidupan dan berhubung
+dengan dunia di sekeliling kita.
 </p>
 </section>
 
@@ -628,23 +666,25 @@ dan berhubung dengan dunia di sekeliling kita.
 
 <p>
 Jurnal Yangocean ialah ruang untuk berkongsi idea yang bermula
-daripada sikap memberi perhatian. Berjalan-jalan di luar rumah,
-melihat perubahan pada sebatang pokok, menikmati hidangan dengan
-perlahan, melihat tumbuhan baharu tumbuh atau membuat pilihan kecil
-dalam kehidupan seharian boleh menjadi peluang untuk memerhati
-dan membuat refleksi.
+dengan sikap memberi perhatian. Berjalan di luar rumah,
+melihat perubahan pada sebatang pokok, menikmati hidangan
+dengan perlahan, menyaksikan tumbuhan baharu membesar
+atau membuat pilihan kecil dalam kehidupan seharian
+boleh menjadi peluang untuk memerhati dan membuat refleksi.
 </p>
 
 <p>
-Sesetengah catatan merupakan refleksi peribadi. Catatan yang lain
-berkongsi pemerhatian, idea praktikal, gambar, lukisan atau
-perkara yang dipelajari melalui pengalaman harian.
+Sesetengah catatan merupakan refleksi peribadi.
+Catatan yang lain berkongsi pemerhatian, idea praktikal,
+gambar, lukisan atau perkara yang dipelajari
+melalui pengalaman seharian.
 </p>
 
 <p>
-Matlamatnya bukanlah untuk mengetahui semua jawapan. Sebaliknya,
-kami ingin menggalakkan rasa ingin tahu, kesedaran dan kesediaan
-untuk melihat kehidupan biasa dengan lebih dekat.
+Matlamatnya bukan untuk mempunyai semua jawapan.
+Sebaliknya, kami ingin menggalakkan rasa ingin tahu,
+kesedaran dan kesediaan untuk melihat kehidupan biasa
+dengan lebih dekat.
 </p>
 
 </section>
@@ -656,62 +696,231 @@ untuk melihat kehidupan biasa dengan lebih dekat.
 <h2>📖 Catatan Jurnal Terkini</h2>
 
 <p class="section-intro">
-Terokai refleksi terbaharu terlebih dahulu, diikuti catatan jurnal terdahulu.
+Terokai refleksi terkini terlebih dahulu,
+diikuti dengan catatan jurnal terdahulu.
 </p>
 
-<!--
-FEATURED ARTICLE:
-When a new journal article is published, place its featured card here.
-Move the previous featured article into the journal-grid below.
--->
-
+<!-- FEATURED ARTICLE: APPAMADA VIHARI CENTRE -->
 
 <div class="featured-article">
 
 <img
-class="featured-image"
-src="/images/Kind Woman Feeding Stray Animals.png"
-alt="Memberi penjagaan kepada anjing dan kucing terbiar">
+    src="/images/appamada-stream.jpg"
+    class="featured-image"
+    alt="Anak sungai yang tenang mengalir di atas batu berlumut, dikelilingi tumbuhan hijau yang subur"
+    loading="eager"
+    fetchpriority="high">
 
 <div class="featured-content">
 
-<span class="featured-label">🌟 Catatan Jurnal Pilihan</span>
+<span class="featured-label">
+    🌟 Catatan Jurnal Pilihan
+</span>
 
-<h3>🐕🐈 Memberi Makanan kepada Anjing dan Kucing Terbiar dengan Kasih Sayang dan Tanggungjawab</h3>
+<h3>🌿 Melangkaui Kebahagiaan, Terdapat Ketenangan</h3>
 
 <p>
-Menjaga anjing dan kucing terbiar merupakan satu ungkapan belas kasihan,
-tetapi sikap penyayang yang bertanggungjawab melangkaui sekadar memberi
-makanan. Ketahui bagaimana pemilihan makanan yang sesuai, kawasan
-pemberian makanan yang bersih, kebersihan yang baik dan amalan
-kebajikan haiwan yang berperikemanusiaan dapat membantu melindungi
-haiwan serta masyarakat. Pelajari juga tentang risiko kesihatan
-yang mungkin timbul dan mengapa vaksinasi, pemandulan serta
-penjagaan veterinar merupakan aspek penting dalam penjagaan haiwan
-yang bertanggungjawab.
+Kunjungan yang damai ke Appamada Vihari Centre
+di Balik Pulau, Pulau Pinang, menjadi peringatan lembut
+untuk memperlahankan langkah dan menghargai keindahan
+di sekeliling kita. Daripada jalan kampung yang sunyi
+dan kehijauan alam sehingga persekitaran pusat meditasi
+yang tenang, perjalanan ini memberikan ruang
+untuk ketenteraman dan renungan.
 </p>
 
-<a class="read-link" href="/ms/blog/feeding-stray-dogs-and-cats.html">
-Baca Artikel →
+<p>
+Kebahagiaan membawa kegembiraan, namun mungkin
+di sebalik kebahagiaan terdapat sesuatu yang lebih mendalam —
+ketenangan jiwa, iaitu kedamaian yang hadir dalam diri kita.
+</p>
+
+<a class="read-link"
+   href="/ms/blog/appamada-vihari-centre.html">
+    Baca Selanjutnya →
 </a>
 
 </div>
 </div>
 
+<!-- SHARED JOURNEY OF MINDFULNESS -->
+
+<section class="about-journal" style="margin-bottom: 32px;">
+
+<h2>🌿 Perjalanan Kesedaran Minda Bersama</h2>
+
+<p>
+Di Yangocean, kami percaya bahawa kesedaran minda
+boleh menjadi sebahagian daripada kehidupan seharian —
+melalui cara kita berfikir, bercakap, mendengar,
+bekerja dan berhubung dengan orang lain.
+</p>
+
+<p>
+Kami berbesar hati untuk berkongsi beberapa karya muzik
+pilihan oleh Dr. Phang Cheng Kar, seorang pakar psikiatri
+dan pendidik kesedaran minda dari Malaysia,
+yang menggunakan muzik sebagai salah satu cara
+untuk menjadikan amalan kesedaran minda lebih mudah
+didekati dan menarik.
+</p>
+
+<p>
+Lagu-lagu beliau memberikan ruang untuk kita merenung,
+memperlahan langkah, kembali kepada saat ini
+dan membawa lebih banyak kesedaran ke dalam
+pengalaman kehidupan seharian.
+</p>
+
+<p>
+Kami berharap anda menikmati karya muzik ini
+dan menemui sesuatu yang bermakna
+dalam setiap detik mendengarnya.
+</p>
+
+<p style="font-size: 0.9em; color: #666;">
+<em>Dikongsikan dengan kebenaran penciptanya.</em>
+</p>
+
+</section>
+
+<!-- SEVEN DAYS, SEVEN MOMENTS -->
+
+<section class="section">
+
+<h2>🎵 Tujuh Hari, Tujuh Detik</h2>
+
+<p class="section-intro">
+Sedikit muzik untuk setiap hari dalam seminggu.
+Luangkan masa untuk berhenti seketika,
+menghargai saat ini dan menikmati karya muzik
+yang dikongsikan dengan kebenaran penciptanya.
+</p>
+
+<div class="journal-grid">
+
+<div class="journal-card">
+<h3>🌿 Isnin</h3>
+<p><strong>Di Sini dan Sekarang</strong></p>
+<p>Peringatan lembut untuk menghargai saat ini.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Dengarkan Lagu →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌱 Selasa</h3>
+<p>Luangkan sedikit masa untuk menikmati muzik hari ini.</p>
+<a href="https://www.youtube.com/shorts/dyZ_VUJaV2w"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Dengarkan Lagu →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌼 Rabu</h3>
+<p>Sedikit muzik untuk menemani hari anda.</p>
+<a href="https://www.youtube.com/shorts/PxV5xyrB_YM"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Dengarkan Lagu →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌻 Khamis</h3>
+<p>Berhenti seketika, dengar dan nikmati saat ini.</p>
+<a href="https://www.youtube.com/shorts/q3dOBaI-AFI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Dengarkan Lagu →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🍃 Jumaat</h3>
+<p>Biarkan muzik membawa sedikit inspirasi ke dalam hari anda.</p>
+<a href="https://www.youtube.com/shorts/vj_2IWWWemo"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Tonton dan Dengar →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌺 Sabtu</h3>
+<p>Sediakan sedikit ruang untuk memperlahankan langkah dan menikmati kehidupan.</p>
+<a href="https://www.youtube.com/shorts/qyTL9upEpp0"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Tonton dan Dengar →
+</a>
+</div>
+
+<div class="journal-card">
+<h3>🌳 Ahad</h3>
+<p>Akhiri minggu dengan detik muzik dan renungan.</p>
+<a href="https://www.youtube.com/shorts/YMiRW1is2fI"
+   target="_blank" rel="noopener noreferrer">
+    🎧 Tonton dan Dengar →
+</a>
+</div>
+
+</div>
+
+<p class="section-intro" style="margin-top:25px;">
+Muzik dikongsikan dengan kebenaran penciptanya.
+Maklumat lanjut tentang pencipta dan karya beliau
+boleh diperkenalkan pada masa akan datang.
+</p>
+
+</section>
+
 <!-- OLDER JOURNAL ENTRIES -->
+
+<section class="section">
+
+<h2>📚 Catatan Jurnal Terdahulu</h2>
+
+<div class="journal-grid">
 
 <div class="journal-card">
 
-<h3>🐦 Memberi Makanan kepada Burung dan Merpati dengan Penuh Kasih Sayang dan Keprihatinan</h3>
+<img
+    src="/images/Kind Woman Feeding Stray Animals.png"
+    alt="Memberi makanan kepada anjing dan kucing terbiar dengan penuh keprihatinan"
+    loading="lazy">
+
+<h3>🐕🐈 Memberi Makanan kepada Anjing dan Kucing Terbiar dengan Baik Hati dan Bertanggungjawab</h3>
 
 <p>
-Memberi makanan kepada burung mungkin kelihatan seperti satu tindakan
-baik yang mudah, tetapi penjagaan yang bertanggungjawab memerlukan
-kita memahami keperluan semula jadi dan tingkah laku burung.
-Ketahui mengapa roti bukan makanan ruji yang sesuai untuk merpati,
-jenis makanan yang mungkin lebih baik, serta bagaimana air bersih,
-cara pemberian makanan yang betul dan persekitaran yang mesra burung
-dapat membantu kita menyokong hidupan liar secara bertanggungjawab.
+Menjaga anjing dan kucing terbiar merupakan satu ungkapan
+belas ihsan, tetapi sikap prihatin yang bertanggungjawab
+melangkaui sekadar memberi makanan. Ketahui bagaimana
+pemilihan makanan yang sesuai, kawasan pemberian makanan
+yang bersih, kebersihan yang baik dan amalan kebajikan
+haiwan yang berperikemanusiaan dapat membantu melindungi
+haiwan serta masyarakat.
+</p>
+
+<a class="read-link"
+   href="/ms/blog/feeding-stray-dogs-and-cats.html">
+    Baca Artikel →
+</a>
+
+</div>
+
+<div class="journal-card">
+
+<h3>🐦 Memberi Makanan kepada Burung dan Merpati dengan Baik Hati dan Bertanggungjawab</h3>
+
+<p>
+Memberi makanan kepada burung mungkin kelihatan
+seperti perbuatan baik yang mudah, tetapi penjagaan
+yang bertanggungjawab memerlukan pemahaman tentang
+keperluan semula jadi dan tingkah laku burung.
+Ketahui mengapa roti bukan makanan utama yang sesuai
+untuk merpati, jenis makanan yang lebih sesuai,
+serta bagaimana air bersih, amalan pemberian makanan
+yang betul dan persekitaran mesra burung dapat membantu
+kita menjaga hidupan liar dengan bertanggungjawab.
 </p>
 
 <a href="/ms/blog/feeding-birds-with-care.html">
@@ -721,7 +930,8 @@ Baca Artikel →
 </div>
 
 <div class="journal-card">
-<h3>🌿 Kesejahteraan Diri &amp; Kelestarian</h3>
+
+<h3>🌿 Kesejahteraan dan Kelestarian</h3>
 
 <p>
 Satu refleksi tentang hubungan antara kesejahteraan diri,
@@ -731,70 +941,81 @@ pilihan harian dan alam sekitar di sekeliling kita.
 <a href="/ms/blog/wellness-and-sustainability.html">
 Baca Refleksi →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🌳 Mengapa Pokok Penting</h3>
 
 <p>
-Meneliti pokok dengan lebih dekat, persekitaran tempat pokok hidup
-dan perkara kecil yang boleh mengubah cara kita memerhatikannya.
+Melihat dengan lebih dekat pokok, persekitaran tempat
+ia hidup dan perkara-perkara kecil yang boleh mengubah
+cara kita memerhatikannya.
 </p>
 
 <a href="/ms/blog/why-trees-matter.html">
 Baca Jurnal →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🙏🌿 Detik Kesedaran Minda dan Penghargaan</h3>
 
 <p>
-Pertemuan yang tenang dengan seekor biawak di sebuah biara
-menjadi renungan tentang kesedaran minda, rasa syukur dan
-kasih sayang terhadap semua makhluk hidup.
+Pertemuan yang tenang dengan seekor biawak di sebuah
+pusat keagamaan membawa kepada renungan tentang
+kesedaran minda, rasa syukur dan kasih sayang
+terhadap semua makhluk hidup.
 </p>
 
 <a href="/ms/blog/a-moment-of-mindfulness-and-appreciation.html">
 Baca Refleksi →
 </a>
+
 </div>
 
 <div class="journal-card">
+
 <h3>🔥 Cara Mencegah Kebakaran Hutan</h3>
 
 <p>
-Pelajari langkah praktikal untuk mengurangkan risiko kebakaran hutan,
-melindungi hutan dan hidupan liar, serta mencari sumber maklumat
-kebakaran dan data sejarah yang boleh dipercayai.
+Pelajari langkah praktikal untuk mengurangkan risiko
+kebakaran hutan, melindungi hutan dan hidupan liar,
+serta meneroka sumber maklumat kebakaran dan
+data sejarah yang boleh dipercayai.
 </p>
 
 <a href="/ms/blog/how-to-prevent-forest-fires.html">
 Baca Artikel →
 </a>
+
 </div>
 
+</div>
 </section>
 
 <!-- GROWING GUIDES -->
 
 <section class="section">
 
-<h2>🌱 Panduan Menanam</h2>
+<h2>🌱 Panduan Penanaman</h2>
 
 <p class="section-intro">
-Panduan mudah untuk menanam tumbuhan dan belajar melalui
-pemerhatian secara langsung serta pengalaman harian.
+Panduan mudah untuk menanam tumbuhan dan belajar
+melalui pemerhatian secara langsung serta pengalaman harian.
 </p>
 
 <div class="guides-grid">
 
 <div class="guide-card">
-<h3>🌱 Cara Menanam Tumbuhan</h3>
+<h3>🌱 Cara Menanam</h3>
 
 <p>
-Pengenalan ringkas tentang cara menanam dan menjaga tumbuhan
-di rumah atau di ruang penanaman yang kecil.
+Pengenalan ringkas tentang cara menanam dan menjaga
+tumbuhan di rumah atau di ruang penanaman yang kecil.
 </p>
 
 <a href="/ms/blog/how-to-plant.html">
@@ -806,8 +1027,8 @@ Baca Panduan →
 <h3>🌳 Cara Menanam Pokok</h3>
 
 <p>
-Langkah mudah untuk menanam pokok dan membantunya menyesuaikan
-diri dengan baik dalam persekitaran baharunya.
+Langkah mudah untuk menanam pokok dan membantunya
+mendapat permulaan yang baik di persekitaran baharu.
 </p>
 
 <a href="/ms/blog/how-to-plant-a-tree.html">
@@ -816,10 +1037,10 @@ Baca Panduan →
 </div>
 
 <div class="guide-card">
-<h3>🌿 Cara Menanam Lidah Buaya</h3>
+<h3>🌿 Cara Menanam Aloe Vera</h3>
 
 <p>
-Panduan praktikal untuk menanam lidah buaya berdasarkan
+Panduan praktikal untuk menanam aloe vera berdasarkan
 pemerhatian mudah dan penjagaan tumbuhan harian.
 </p>
 
@@ -832,7 +1053,7 @@ Baca Panduan →
 
 <p class="section-intro" style="margin-top:25px;">
 Lebih banyak panduan penanaman boleh ditambah dari semasa ke semasa
-apabila pemerhatian dan pengalaman praktikal baharu dikongsi.
+apabila pemerhatian dan pengalaman praktikal baharu dikongsikan.
 </p>
 
 </section>
@@ -845,12 +1066,13 @@ apabila pemerhatian dan pengalaman praktikal baharu dikongsi.
 
 <p>
 Tidak semua perkara perlu dilakukan dengan tergesa-gesa.
-Kadangkala, melihat sesuatu yang biasa dengan lebih dekat
-sudah cukup untuk menemukan sesuatu yang baharu.
+Kadangkala, dengan melihat sesuatu yang biasa
+dengan lebih dekat, kita dapat menemui sesuatu yang baharu.
 </p>
 
 </section>
 
+</section>
 </main>
 
 <!-- FOOTER -->
@@ -867,75 +1089,223 @@ sudah cukup untuk menemukan sesuatu yang baharu.
 </div>
 
 <p>
-&copy; 2026 • Kehidupan Berkesedaran • Alam Semula Jadi • Kelestarian dalam Kehidupan Seharian
+&copy; 2026 • Kesedaran Minda • Pilihan Beretika • Tanggungjawab Seharian
 </p>
 
 </footer>
 
-<!-- READ ALOUD -->
+<!-- READ ALOUD: ANDROID-FRIENDLY PAUSE AND RESUME -->
 
 <script>
 (function () {
-    if (!("speechSynthesis" in window)) {
+    "use strict";
+
+    if (!("speechSynthesis" in window) ||
+        !("SpeechSynthesisUtterance" in window)) {
         return;
     }
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "read-aloud-btn";
-    button.textContent = "🔊 Baca dengan Suara";
-    button.setAttribute("aria-label", "Bacakan Jurnal");
+    const synth = window.speechSynthesis;
+    const content = document.getElementById("content-to-read");
 
-    document.body.appendChild(button);
+    if (!content) return;
 
-    let speaking = false;
+    const controls = document.createElement("div");
+    controls.className = "read-aloud-controls";
+    controls.setAttribute("aria-label", "Kawalan bacaan suara");
 
-    button.addEventListener("click", function () {
-        if (speaking) {
-            speechSynthesis.cancel();
-            speaking = false;
-            button.textContent = "🔊 Baca dengan Suara";
-            return;
-        }
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.className = "read-aloud-btn";
+    readButton.textContent = "🔊 Baca Dengan Suara";
 
-        const elements = document.querySelectorAll(
-            "#content-to-read h1, " +
-            "#content-to-read h2, " +
-            "#content-to-read h3, " +
-            "#content-to-read p"
-        );
+    const pauseButton = document.createElement("button");
+    pauseButton.type = "button";
+    pauseButton.className = "read-aloud-btn";
+    pauseButton.textContent = "⏸ Jeda";
+    pauseButton.disabled = true;
 
-        const text = Array.from(elements)
-            .map(el => el.innerText.trim())
+    const stopButton = document.createElement("button");
+    stopButton.type = "button";
+    stopButton.className = "read-aloud-btn";
+    stopButton.textContent = "⏹ Berhenti";
+    stopButton.disabled = true;
+
+    controls.appendChild(readButton);
+    controls.appendChild(pauseButton);
+    controls.appendChild(stopButton);
+    document.body.appendChild(controls);
+
+    let sentences = [];
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isPaused = false;
+    let sessionId = 0;
+
+    function getReadingText() {
+        const elements = content.querySelectorAll("h1, h2, h3, p");
+
+        return Array.from(elements)
+            .map(function (element) {
+                return element.innerText.trim();
+            })
             .filter(Boolean)
             .join(". ");
+    }
 
-        if (!text) {
+    function splitIntoSentences(text) {
+        return text.match(/[^.!?。！？]+[.!?。！？]?/g)
+            ?.map(function (sentence) {
+                return sentence.trim();
+            })
+            .filter(Boolean) || [];
+    }
+
+    function updateButtons() {
+        readButton.disabled = isPlaying || isPaused;
+        pauseButton.disabled = !isPlaying && !isPaused;
+        stopButton.disabled = !isPlaying && !isPaused;
+
+        if (isPaused) {
+            readButton.textContent = "🔊 Bacaan Dijeda";
+            pauseButton.textContent = "▶ Sambung";
+        } else if (isPlaying) {
+            readButton.textContent = "🔊 Sedang Membaca...";
+            pauseButton.textContent = "⏸ Jeda";
+        } else {
+            readButton.textContent = "🔊 Baca Dengan Suara";
+            pauseButton.textContent = "⏸ Jeda";
+        }
+    }
+
+    function finishReading() {
+        isPlaying = false;
+        isPaused = false;
+        currentIndex = 0;
+        sentences = [];
+        updateButtons();
+    }
+
+    function speakNext(mySession) {
+        if (mySession !== sessionId || isPaused || !isPlaying) {
             return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        if (currentIndex >= sentences.length) {
+            finishReading();
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(
+            sentences[currentIndex]
+        );
+
         utterance.lang = "ms-MY";
         utterance.rate = 0.95;
-
-        utterance.onstart = function () {
-            speaking = true;
-            button.textContent = "⏹ Hentikan Bacaan";
-        };
+        utterance.pitch = 1;
 
         utterance.onend = function () {
-            speaking = false;
-            button.textContent = "🔊 Baca dengan Suara";
+            if (mySession !== sessionId || isPaused) return;
+
+            currentIndex++;
+
+            if (currentIndex >= sentences.length) {
+                finishReading();
+            } else {
+                speakNext(mySession);
+            }
         };
 
-        utterance.onerror = function () {
-            speaking = false;
-            button.textContent = "🔊 Baca dengan Suara";
+        utterance.onerror = function (event) {
+            if (mySession !== sessionId) return;
+
+            if (event.error === "canceled" ||
+                event.error === "interrupted") {
+                return;
+            }
+
+            finishReading();
         };
 
-        speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
+        synth.speak(utterance);
+    }
+
+    function startReading() {
+        if (isPlaying || isPaused) return;
+
+        if (sentences.length === 0) {
+            sentences = splitIntoSentences(getReadingText());
+            currentIndex = 0;
+        }
+
+        if (sentences.length === 0) return;
+
+        sessionId++;
+        const mySession = sessionId;
+
+        isPlaying = true;
+        isPaused = false;
+        updateButtons();
+
+        synth.cancel();
+
+        window.setTimeout(function () {
+            if (mySession === sessionId && isPlaying) {
+                speakNext(mySession);
+            }
+        }, 300);
+    }
+
+    function pauseReading() {
+        if (isPaused) {
+            isPaused = false;
+            isPlaying = true;
+
+            sessionId++;
+            const mySession = sessionId;
+
+            updateButtons();
+            synth.cancel();
+
+            window.setTimeout(function () {
+                if (mySession === sessionId && isPlaying) {
+                    speakNext(mySession);
+                }
+            }, 300);
+
+            return;
+        }
+
+        if (!isPlaying) return;
+
+        sessionId++;
+        isPaused = true;
+        isPlaying = false;
+
+        synth.cancel();
+        updateButtons();
+    }
+
+    function stopReading() {
+        sessionId++;
+        synth.cancel();
+        finishReading();
+    }
+
+    readButton.addEventListener("click", startReading);
+    pauseButton.addEventListener("click", pauseReading);
+    stopButton.addEventListener("click", stopReading);
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden && (isPlaying || isPaused)) {
+            stopReading();
+        }
     });
+
+    window.addEventListener("pagehide", stopReading);
+
+    updateButtons();
+
 })();
 </script>
 
