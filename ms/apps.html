@@ -2,207 +2,291 @@
 <html lang="ms">
 
 <head>
-
 <meta charset="UTF-8">
 
-<title>Aplikasi Berkaitan | Kehidupan Berkesedaran & Kesejahteraan Harian | Yangocean</title>
+<title>Yangocean Mind &amp; Body 365 | Aplikasi Mudah Alih</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <meta name="description"
-content="Terokai aplikasi mudah alih berkaitan untuk menyokong kehidupan berkesedaran, tabiat sihat, aktiviti fizikal dan kesejahteraan harian.">
+content="Kenali empat aplikasi mudah alih Yangocean yang menyokong gaya hidup lebih bahagia, aktiviti fizikal, pemakanan sihat, kesejahteraan emosi dan amalan Dhamma.">
 
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="/styles.css">
 
-<link rel="canonical"
-href="https://www.yangocean.com/ms/apps.html">
+<link rel="canonical" href="https://www.yangocean.com/ms/apps.html">
 
+<link rel="alternate" hreflang="en" href="https://www.yangocean.com/apps.html">
+<link rel="alternate" hreflang="ms" href="https://www.yangocean.com/ms/apps.html">
+<link rel="alternate" hreflang="zh" href="https://www.yangocean.com/zh/apps.html">
+<link rel="alternate" hreflang="fr" href="https://www.yangocean.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://www.yangocean.com/es/apps.html">
+<link rel="alternate" hreflang="my" href="https://www.yangocean.com/my/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://www.yangocean.com/apps.html">
 
 <!-- Open Graph -->
-
-<meta property="og:title"
-content="Aplikasi Berkaitan | Kehidupan Berkesedaran & Kesejahteraan Harian">
-
+<meta property="og:title" content="Yangocean Mind &amp; Body 365 | Aplikasi Mudah Alih">
 <meta property="og:description"
-content="Terokai aplikasi mudah alih berkaitan untuk menyokong kehidupan berkesedaran, tabiat sihat, aktiviti fizikal dan kesejahteraan harian.">
-
-<meta property="og:url"
-content="https://www.yangocean.com/ms/apps.html">
-
-<meta property="og:type"
-content="website">
-
+content="Terokai empat aplikasi mudah alih yang menyokong gaya hidup lebih bahagia, tabiat sihat, kesejahteraan emosi dan pembelajaran Dhamma.">
+<meta property="og:url" content="https://www.yangocean.com/ms/apps.html">
+<meta property="og:type" content="website">
 <meta property="og:image"
 content="https://www.yangocean.com/images/og-image.jpg">
 
-
 <!-- Twitter -->
-
-<meta name="twitter:card"
-content="summary_large_image">
-
-<meta name="twitter:title"
-content="Aplikasi Berkaitan | Yangocean">
-
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yangocean Mind &amp; Body 365 | Aplikasi Mudah Alih">
 <meta name="twitter:description"
-content="Terokai aplikasi mudah alih berkaitan untuk menyokong kehidupan berkesedaran, tabiat sihat, aktiviti fizikal dan kesejahteraan harian.">
-
+content="Empat aplikasi mudah alih yang menyokong gaya hidup lebih bahagia, kesejahteraan fizikal, kesedaran emosi dan amalan Dhamma.">
 <meta name="twitter:image"
 content="https://www.yangocean.com/images/og-image.jpg">
 
-
 <!-- AdSense -->
-
 <meta name="google-adsense-account"
 content="ca-pub-6929570744326515">
 
 <script async
 src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
-crossorigin="anonymous">
-</script>
-
+crossorigin="anonymous"></script>
 
 <style>
 
-/* =========================
-   HERO
-========================= */
+/* PAGE INTRODUCTION */
 
-.hero {
+.apps-hero {
     text-align: center;
-    padding: 45px 20px 30px;
+    padding: 55px 20px 30px;
 }
 
-.hero h1 {
-    margin-bottom: 15px;
+.apps-hero h1 {
+    color: #285943;
+    font-size: 2.2rem;
+    line-height: 1.3;
+    margin-bottom: 16px;
 }
 
-.hero p {
-    max-width: 760px;
+.apps-hero p {
+    max-width: 720px;
     margin: 0 auto;
     line-height: 1.8;
 }
 
+/* INTRODUCTION */
 
-/* =========================
-   INTRO
-========================= */
-
-.intro {
-    max-width: 800px;
+.apps-intro {
+    max-width: 780px;
     margin: 0 auto 35px;
+    padding: 0 18px;
     text-align: center;
-}
-
-.intro p {
     line-height: 1.8;
 }
 
-
-/* =========================
-   APP GRID
-========================= */
+/* APP GRID */
 
 .app-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 25px;
     margin: 35px 0;
+    align-items: stretch;
 }
+
+/* APP CARDS */
 
 .app-card {
     background: #ffffff;
-    border-radius: 14px;
-    padding: 25px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5ece6;
+    border-radius: 18px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.app-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.10);
 }
 
 .app-card h2 {
-    margin-top: 0;
-    margin-bottom: 12px;
+    color: #285943;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin: 0 0 14px;
 }
 
 .app-card p {
-    line-height: 1.7;
+    line-height: 1.75;
+    margin: 0 0 24px;
+    flex-grow: 1;
 }
 
-.app-link {
+/* APP ICONS */
+
+.app-icon {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    border-radius: 24px;
+    display: block;
+    margin: 0 auto 22px;
+}
+
+/* GOOGLE PLAY LINKS */
+
+.app-download {
     display: inline-block;
-    margin-top: 10px;
-    font-weight: 600;
-    color: #285943;
+    background: #285943;
+    color: #ffffff !important;
     text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: background 0.2s ease;
 }
 
-.app-link:hover {
-    text-decoration: underline;
+.app-download:hover {
+    background: #1d4231;
 }
 
+.app-download:focus-visible {
+    outline: 3px solid #9bc5a8;
+    outline-offset: 3px;
+}
 
-/* =========================
-   SMALL NOTE
-========================= */
+/* CLOSING SECTION */
 
-.app-note {
+.apps-note {
+    max-width: 760px;
+    margin: 55px auto;
+    padding: 0 18px;
     text-align: center;
-    max-width: 750px;
-    margin: 40px auto;
-    line-height: 1.8;
+    line-height: 1.9;
 }
 
+.apps-note h2 {
+    color: #285943;
+    font-size: 1.55rem;
+    margin-bottom: 18px;
+}
 
-/* =========================
-   READ ALOUD
-========================= */
+/* READ ALOUD */
 
 .read-aloud {
     text-align: center;
-    margin: 15px 0 35px;
+    margin: 20px 0 35px;
 }
 
 .read-aloud button {
     border: none;
     border-radius: 8px;
-    padding: 10px 18px;
+    padding: 11px 17px;
+    margin: 5px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
     background: #285943;
-    color: white;
+    color: #ffffff;
 }
 
 .read-aloud button:hover {
-    opacity: 0.9;
+    background: #1d4231;
 }
 
+.read-aloud button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* NAVIGATION DROPDOWNS */
 
-@media (max-width: 800px) {
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #ffffff;
+    min-width: 215px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-radius: 8px;
+    padding: 8px 0;
+    z-index: 1000;
+    text-align: left;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: #285943;
+}
+
+.dropdown-content a:hover {
+    background: #f2f7f3;
+}
+
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content {
+    display: block;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .apps-hero {
+        padding: 38px 16px 25px;
+    }
+
+    .apps-hero h1 {
+        font-size: 1.8rem;
+    }
 
     .app-grid {
         grid-template-columns: 1fr;
+        gap: 20px;
+        margin: 25px 0;
     }
 
+    .app-card {
+        padding: 28px 22px;
+    }
+
+    .app-card p {
+        flex-grow: 0;
+    }
+
+    .apps-note {
+        margin: 40px auto;
+    }
+
+    .read-aloud button {
+        margin: 4px 2px;
+        padding: 10px 12px;
+    }
+
+    .dropdown-content {
+        min-width: 190px;
+    }
 }
 
 </style>
 
 </head>
 
-
 <body>
-
 
 <div class="container">
 
-
-<!-- =========================
-     NAVIGATION
-========================= -->
+<!-- NAVIGATION -->
 
 <header>
 
@@ -224,466 +308,533 @@ color:#285943;
 Yangocean
 </a>
 
-
-<!-- LANGUAGE -->
-
 <div>
-
 <a href="/apps.html">EN</a> |
 <a href="/ms/apps.html">BM</a> |
 <a href="/zh/apps.html">中文</a> |
 <a href="/fr/apps.html">FR</a> |
 <a href="/es/apps.html">ES</a> |
 <a href="/my/apps.html">မြန်မာ</a>
-
 </div>
 
 </div>
-
 
 <nav style="margin-top:18px; text-align:center;">
 
-<a href="/" style="margin:0 8px;">
-Laman Utama
-</a>
-
-
-<!-- MINDFUL LIVING -->
+<a href="/ms/" style="margin:0 8px;">Utama</a>
 
 <span class="dropdown">
-
-<a href="/mindfulness.html" style="margin:0 8px;">
+<a href="/ms/mindfulness.html" style="margin:0 8px;">
 🌿 Kehidupan Berkesedaran ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/mindfulness.html">
-🧘 Kesedaran Minda &amp; Dhamma
-</a>
-
-<a href="/mindful-eating.html">
-🥗 Pemakanan Sihat
-</a>
-
-<a href="/mindful-ethical-living.html">
-♻️ Kehidupan Lestari
-</a>
-
+<a href="/ms/mindfulness.html">🧘 Kesedaran &amp; Dhamma</a>
+<a href="/ms/mindful-eating.html">🥗 Pemakanan Sihat</a>
+<a href="/ms/mindful-ethical-living.html">♻️ Kehidupan Beretika</a>
 </span>
-
 </span>
-
-
-<!-- NATURE CONNECTION -->
 
 <span class="dropdown">
-
-<a href="/nature-connection.html" style="margin:0 8px;">
-🌳 Hubungan dengan Alam ▾
+<a href="/ms/nature-connection.html" style="margin:0 8px;">
+🌳 Hubungan dengan Alam Semula Jadi ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/nature-connection.html">
-🌳 Hubungan dengan Alam
-</a>
-
-<a href="/eco.html">
-🌍 Kesedaran Alam Sekitar
-</a>
-
-<a href="/blog.html">
-📝 Jurnal
-</a>
-
+<a href="/ms/nature-connection.html">🌳 Hubungan dengan Alam Semula Jadi</a>
+<a href="/ms/eco.html">🌍 Kesedaran Alam Sekitar</a>
+<a href="/ms/blog.html">📝 Jurnal</a>
 </span>
-
 </span>
-
-
-<!-- RELATED APPS -->
 
 <span class="dropdown">
-
 <a href="/ms/apps.html" style="margin:0 8px;">
 📱 Aplikasi Berkaitan ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/ms/apps.html">
-📱 Semua Aplikasi Berkaitan
-</a>
-
-<a href="/ms/apps.html#eft">
-🌿 Aplikasi Yangocean
-</a>
-
-<a href="/ms/apps.html#healthy-body">
-🥗 QuQu Healthy Body
-</a>
-
-<a href="/ms/apps.html#duidui-fit">
-🏃 DuoFit
-</a>
-
+<a href="/ms/apps.html">📱 Semua Aplikasi</a>
+<a href="/ms/apps.html#duidui-fit">🏃 DuiDui Fit</a>
+<a href="/ms/apps.html#healthy-body">🥗 QuQu Healthy Body</a>
+<a href="/ms/apps.html#eft">💚 Yangocean EFT Tapping</a>
+<a href="/ms/apps.html#dhamma-hall">🧘 Dhamma Hall</a>
+</span>
 </span>
 
-</span>
-<a href="/ms/search.html">Cari</a>
+<a href="/ms/search.html" style="margin:0 8px;">Carian</a>
 
 </nav>
 
 </header>
 
-
-
-<!-- =========================
-     MAIN CONTENT
-========================= -->
+<!-- MAIN CONTENT -->
 
 <main id="content-to-read">
 
+<!-- HERO -->
 
-<!-- =========================
-     HERO
-========================= -->
+<section class="apps-hero">
 
-<section class="hero">
-
-<h1>📱 Aplikasi Berkaitan</h1>
+<h1>🌿 Memperkenalkan Yangocean Mind &amp; Body 365</h1>
 
 <p>
-Alat digital yang ringkas untuk menyokong kehidupan
-berkesedaran, tabiat sihat, aktiviti fizikal dan
-kesejahteraan dalam kehidupan seharian.
+Gaya hidup yang lebih bahagia bermula dengan perkara kecil
+yang kita lakukan setiap hari. Dengan memberikan perhatian
+kepada tabiat, aktiviti dan emosi kita, kita boleh mengambil
+langkah bermakna ke arah kesejahteraan yang lebih baik.
 </p>
 
 </section>
 
+<!-- READ ALOUD -->
 
+<div class="read-aloud" aria-label="Kawalan bacaan suara">
 
-<!-- =========================
-     READ ALOUD
-========================= -->
+<button type="button" id="readAloudButton">
+🔊 Baca dengan Suara
+</button>
 
-<div class="read-aloud">
+<button type="button" id="pauseResumeButton" disabled>
+⏸ Jeda
+</button>
 
-<button
-type="button"
-id="readAloudButton"
-aria-label="Bacakan halaman ini">
-
-🔊 Bacakan Halaman
-
+<button type="button" id="stopReadingButton" disabled>
+⏹ Berhenti
 </button>
 
 </div>
 
+<!-- INTRODUCTION -->
 
-
-<!-- =========================
-     INTRO
-========================= -->
-
-<section class="intro">
+<section class="apps-intro">
 
 <p>
-Aplikasi di bawah merupakan produk digital yang berasingan,
-dicipta untuk menyokong pelbagai aspek kehidupan seharian.
+Yangocean Mind &amp; Body 365 menghimpunkan tiga aplikasi
+mudah alih yang direka untuk menggalakkan gaya hidup
+lebih bahagia dan tabiat harian yang lebih sihat.
+Aplikasi-aplikasi ini memberi tumpuan kepada tiga aspek
+penting kesejahteraan kita: aktiviti fizikal, pemakanan
+dan kesedaran emosi.
 </p>
 
 <p>
-Halaman ini memberikan pengenalan ringkas serta pautan
-ke senarai rasmi aplikasi tersebut di Google Play.
+Aplikasi ini menggalakkan kita merekodkan aktiviti dan
+maklumat peribadi yang berkaitan secara berkala.
+Dengan menyemak rekod pada selang masa yang konsisten,
+kita boleh menjadi lebih peka terhadap tabiat sendiri,
+memerhatikan perubahan dan membuat refleksi tentang
+perkembangan diri.
+</p>
+
+<p>
+Sebagai contoh, semakan mingguan atau bulanan boleh
+membantu kita mengenal pasti corak, menghargai perubahan
+positif dan melihat aspek yang mungkin ingin kita
+perbaiki. Matlamatnya bukan untuk mencapai kesempurnaan,
+tetapi untuk terus maju melalui langkah-langkah kecil
+yang mampu kita lakukan.
+</p>
+
+<p>
+Ketiga-tiga aplikasi gaya hidup ini boleh dimuat turun
+secara PERCUMA melalui Google Play Store.
+Pilih aspek yang ingin anda usahakan dan mulakan
+perjalanan ke arah kehidupan yang lebih bahagia dan sihat.
 </p>
 
 </section>
 
+<!-- APP GRID -->
 
+<section class="app-grid" aria-label="Aplikasi mudah alih Yangocean">
 
-<!-- =========================
-     APP GRID
-========================= -->
+<!-- APP 1: DUI DUI FIT -->
 
-<section>
+<article class="app-card" id="duidui-fit">
 
-<div class="app-grid">
+<img
+src="/images/duiduifit_logo.png"
+alt="Ikon aplikasi DuiDui Fit"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
 
-
-<!-- =========================
-     APP 1
-========================= -->
-
-<div class="app-card" id="eft">
-
-<h2>🌿 Aplikasi Yangocean</h2>
-
-<p>
-Rakan digital yang berkaitan dengan kehidupan berkesedaran
-dan amalan tabiat sihat dalam kehidupan seharian.
-</p>
-
-<a
-href="https://play.google.com/store/apps/details?id=com.yangocean.app"
-target="_blank"
-rel="noopener noreferrer"
-class="app-link">
-
-📲 Lihat di Google Play →
-
-</a>
-
-</div>
-
-
-
-<!-- =========================
-     APP 2
-========================= -->
-
-<div class="app-card" id="healthy-body">
-
-<h2>🥗 QuQu Healthy Body</h2>
+<h2>🏃 DuiDui Fit</h2>
 
 <p>
-Aplikasi mudah alih berorientasikan kesejahteraan yang
-membantu pengguna memberikan perhatian kepada tubuh
-badan dan rutin kesihatan harian.
-</p>
-
-<a
-href="https://play.google.com/store/apps/details?id=com.mindnbody365.ququhealthy_body"
-target="_blank"
-rel="noopener noreferrer"
-class="app-link">
-
-📲 Lihat di Google Play →
-
-</a>
-
-</div>
-
-
-
-<!-- =========================
-     APP 3
-========================= -->
-
-<div class="app-card" id="duidui-fit">
-
-<h2>🏃 DuoFit</h2>
-
-<p>
-Aplikasi kecergasan yang direka untuk menyokong aktiviti
-fizikal dan pembentukan tabiat senaman secara berkala.
+Bina gaya hidup yang lebih aktif melalui aktiviti fizikal
+secara berkala. Rekodkan senaman, mood, BMI dan berat badan
+anda untuk meningkatkan kesedaran terhadap corak aktiviti
+dan perkembangan diri. Semak rekod dari semasa ke semasa
+dan galakkan diri untuk mengekalkan tabiat harian yang
+lebih sihat. Data peribadi anda disimpan pada telefon sendiri.
 </p>
 
 <a
 href="https://play.google.com/store/apps/details?id=com.yangocean.duiduifit"
 target="_blank"
 rel="noopener noreferrer"
-class="app-link">
+class="app-download">
 
-📲 Lihat di Google Play →
+📲 Muat Turun Percuma
 
 </a>
 
-</div>
+</article>
 
+<!-- APP 2: QUQU HEALTHY BODY -->
 
-</div>
+<article class="app-card" id="healthy-body">
+
+<img
+src="/images/ququ_icon.png"
+alt="Ikon aplikasi QuQu Healthy Body"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>🥗 QuQu Healthy Body</h2>
+
+<p>
+Bina tabiat pemakanan yang lebih sihat melalui kesedaran
+terhadap pilihan makanan, berat badan, BMI dan pemakanan.
+Rekodkan maklumat yang berkaitan secara berkala dan semak
+rekod anda dari semasa ke semasa. Renungkan corak pemakanan
+anda dan pertimbangkan penambahbaikan kecil yang praktikal
+untuk menyokong kesihatan serta kesejahteraan keseluruhan.
+Data peribadi anda disimpan pada peranti sendiri.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.mindnbody365.ququhealthy_body"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Muat Turun Percuma
+
+</a>
+
+</article>
+
+<!-- APP 3: YANGOCEAN EFT TAPPING -->
+
+<article class="app-card" id="eft">
+
+<img
+src="/images/yangocean-eft.png"
+alt="Ikon aplikasi Yangocean EFT Tapping"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>💚 Yangocean EFT Tapping</h2>
+
+<p>
+Luangkan masa untuk berhenti seketika, membuat refleksi
+dan meningkatkan kesedaran terhadap kesejahteraan emosi.
+Terokai sesi EFT tapping berpandu sebagai sebahagian
+daripada rutin penjagaan diri anda.
+Refleksi secara berkala boleh membantu anda menyedari
+emosi, memahami tindak balas terhadap pengalaman harian
+dan meluangkan masa untuk diri sendiri.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.yangocean.app"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Muat Turun Percuma
+
+</a>
+
+</article>
+
+<!-- APP 4: DHAMMA HALL -->
+
+<article class="app-card" id="dhamma-hall">
+
+<img
+src="/images/buddha_icon.png"
+alt="Ikon aplikasi Dhamma Hall"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>🧘 Dhamma Hall</h2>
+
+<p>
+Terokai ajaran Buddha dan peluang untuk belajar,
+membuat refleksi serta memperdalam pemahaman tentang
+Dhamma. Sebuah ruang digital yang menyokong amalan
+kesedaran, kebijaksanaan dan pemupukan ketenangan
+dalaman.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.happycommunity.dhammahall"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Muat Turun Percuma
+
+</a>
+
+</article>
 
 </section>
 
+<!-- WELL-BEING REVIEW -->
 
+<section class="apps-note">
 
-<!-- =========================
-     SHORT NOTE
-========================= -->
-
-<section class="app-note">
+<h2>Langkah Kecil, Tabiat Konsisten, Kehidupan Lebih Bahagia</h2>
 
 <p>
-Alat digital hanyalah salah satu bahagian daripada
-kesejahteraan harian. Alat ini boleh memberikan manfaat
-apabila membantu kita mengamalkan tabiat sihat dan
-kehidupan berkesedaran dengan lebih mudah dan konsisten.
+Kesejahteraan tidak dicapai melalui satu tindakan sahaja.
+Ia berkembang melalui tabiat dan pilihan yang kita lakukan
+setiap hari.
+</p>
+
+<p>
+Sama ada menjadi lebih aktif secara fizikal, membuat
+pilihan makanan yang lebih sihat atau meluangkan masa
+untuk menjaga kesejahteraan emosi, setiap langkah kecil
+tetap bermakna.
+</p>
+
+<p>
+Rekodkan aktiviti anda secara berkala apabila sesuai.
+Luangkan masa setiap minggu atau bulan untuk menyemak
+perkembangan, membuat refleksi tentang perkara yang
+telah dipelajari dan mempertimbangkan perkara yang
+ingin diperbaiki.
+</p>
+
+<p>
+Bersabarlah dengan diri sendiri. Perubahan mungkin
+memerlukan masa, dan konsistensi lebih penting
+daripada kesempurnaan.
+</p>
+
+<p>
+Terima kasih kerana menjadi sebahagian daripada
+perjalanan Yangocean! 🙏
 </p>
 
 </section>
-
 
 </main>
 
-
-
-<!-- =========================
-     FOOTER
-========================= -->
+<!-- FOOTER -->
 
 <footer class="footer">
 
-<p>
-© 2026 Yangocean
-</p>
+<p>© 2026 Yangocean</p>
 
 <p>
-
-<a href="/about.html">Tentang Kami</a> |
-<a href="/contact.html">Hubungi Kami</a> |
-<a href="/privacy.html">Dasar Privasi</a> |
-<a href="/terms.html">Terma Penggunaan</a>
-
+<a href="/ms/about.html">Tentang Kami</a> |
+<a href="/ms/contact.html">Hubungi Kami</a> |
+<a href="/ms/privacy.html">Dasar Privasi</a> |
+<a href="/ms/terms.html">Terma Penggunaan</a>
 </p>
 
 </footer>
 
-
 </div>
 
-
-
-<!-- =========================
-     DROPDOWN STYLE
-========================= -->
-
-<style>
-
-.dropdown {
-    position: relative;
-    display: inline-block;
-}
-
-.dropdown-content {
-    display: none;
-    position: absolute;
-    background: white;
-    min-width: 210px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    border-radius: 8px;
-    padding: 8px 0;
-    z-index: 1000;
-    text-align: left;
-}
-
-.dropdown-content a {
-    display: block;
-    padding: 10px 15px;
-    text-decoration: none;
-    color: #285943;
-}
-
-.dropdown-content a:hover {
-    background: #f2f7f3;
-}
-
-.dropdown:hover .dropdown-content {
-    display: block;
-}
-
-</style>
-
-
-
-<!-- =========================
-     READ ALOUD
-========================= -->
+<!-- READ ALOUD SCRIPT -->
 
 <script>
 
-const readAloudButton =
-document.getElementById("readAloudButton");
+(function () {
 
+    const readButton =
+        document.getElementById("readAloudButton");
 
-readAloudButton.addEventListener("click", function () {
+    const pauseButton =
+        document.getElementById("pauseResumeButton");
+
+    const stopButton =
+        document.getElementById("stopReadingButton");
+
+    if (!readButton || !pauseButton || !stopButton) {
+        return;
+    }
 
     if (!("speechSynthesis" in window)) {
-
-        alert("Ciri bacaan suara tidak disokong oleh pelayar ini.");
-
+        readButton.disabled = true;
+        readButton.textContent = "Bacaan suara tidak disokong";
         return;
+    }
+
+    let chunks = [];
+    let currentIndex = 0;
+    let isPaused = false;
+    let isStopped = true;
+    let runNumber = 0;
+
+    function getPageChunks() {
+
+        const main =
+            document.getElementById("content-to-read");
+
+        if (!main) return [];
+
+        const elements =
+            main.querySelectorAll("h1, h2, h3, p");
+
+        const pageText = Array.from(elements)
+            .map(element => element.innerText.trim())
+            .filter(Boolean)
+            .join(". ");
+
+        return pageText
+            .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+            ?.map(sentence => sentence.trim())
+            .filter(Boolean) || [];
 
     }
 
+    function resetButtons() {
 
-    if (speechSynthesis.speaking &&
-        !speechSynthesis.paused) {
+        readButton.textContent = "🔊 Baca dengan Suara";
+        pauseButton.textContent = "⏸ Jeda";
 
-        speechSynthesis.pause();
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
 
-        readAloudButton.textContent = "▶ Sambung Bacaan";
+        isPaused = false;
+        isStopped = true;
 
-        return;
-
-    }
-
-
-    if (speechSynthesis.paused) {
-
-        speechSynthesis.resume();
-
-        readAloudButton.textContent = "⏸ Jeda";
-
-        return;
+        chunks = [];
+        currentIndex = 0;
 
     }
 
+    function speakCurrentChunk() {
 
-    const elements =
-    document.querySelectorAll(
-        "#content-to-read h1, " +
-        "#content-to-read h2, " +
-        "#content-to-read p"
-    );
+        if (isStopped || isPaused) return;
 
+        if (currentIndex >= chunks.length) {
+            resetButtons();
+            return;
+        }
 
-    let text = "";
+        const thisRun = runNumber;
 
-    elements.forEach(function (element) {
+        const utterance =
+            new SpeechSynthesisUtterance(
+                chunks[currentIndex]
+            );
 
-        text += element.innerText + " ";
+        utterance.lang = "ms-MY";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+
+        utterance.onend = function () {
+
+            if (thisRun !== runNumber || isStopped || isPaused) {
+                return;
+            }
+
+            currentIndex++;
+
+            speakCurrentChunk();
+
+        };
+
+        utterance.onerror = function (event) {
+
+            if (thisRun !== runNumber) return;
+
+            if (
+                event.error === "canceled" ||
+                event.error === "interrupted"
+            ) {
+                return;
+            }
+
+            resetButtons();
+
+        };
+
+        window.speechSynthesis.speak(utterance);
+
+    }
+
+    readButton.addEventListener("click", function () {
+
+        runNumber++;
+
+        window.speechSynthesis.cancel();
+
+        chunks = getPageChunks();
+        currentIndex = 0;
+
+        if (!chunks.length) return;
+
+        isStopped = false;
+        isPaused = false;
+
+        pauseButton.disabled = false;
+        stopButton.disabled = false;
+
+        readButton.textContent = "🔊 Sedang Membaca";
+        pauseButton.textContent = "⏸ Jeda";
+
+        speakCurrentChunk();
 
     });
 
+    pauseButton.addEventListener("click", function () {
 
-    const speech =
-    new SpeechSynthesisUtterance(text);
+        if (isStopped) return;
 
-    speech.rate = 0.95;
+        if (!isPaused) {
 
-    speech.pitch = 1;
+            isPaused = true;
 
-    speech.lang = "ms-MY";
+            // Batalkan ayat yang sedang dibaca.
+            // Apabila disambung semula, ayat tersebut akan dibaca semula.
+            runNumber++;
 
+            window.speechSynthesis.cancel();
 
-    speech.onend = function () {
+            pauseButton.textContent = "▶ Sambung";
 
-        readAloudButton.textContent =
-        "🔊 Bacakan Halaman";
+        } else {
 
-    };
+            isPaused = false;
 
+            pauseButton.textContent = "⏸ Jeda";
 
-    speech.onerror = function () {
+            speakCurrentChunk();
 
-        readAloudButton.textContent =
-        "🔊 Bacakan Halaman";
+        }
 
-    };
+    });
 
+    stopButton.addEventListener("click", function () {
 
-    speechSynthesis.speak(speech);
+        runNumber++;
 
-    readAloudButton.textContent =
-    "⏸ Jeda";
+        window.speechSynthesis.cancel();
 
-});
+        resetButtons();
+
+    });
+
+})();
 
 </script>
 
-
 </body>
-
 </html>
