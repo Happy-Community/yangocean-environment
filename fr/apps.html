@@ -2,207 +2,291 @@
 <html lang="fr">
 
 <head>
-
 <meta charset="UTF-8">
 
-<title>Applications associées | Pleine conscience et bien-être quotidien | Yangocean</title>
+<title>Yangocean Mind &amp; Body 365 | Applications mobiles</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <meta name="description"
-content="Découvrez des applications mobiles pour favoriser la pleine conscience, les habitudes saines, l'activité physique et le bien-être au quotidien.">
+content="Découvrez les quatre applications mobiles Yangocean pour favoriser un mode de vie plus heureux, l'activité physique, une alimentation saine, le bien-être émotionnel et l'apprentissage du Dhamma.">
 
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="/styles.css">
 
-<link rel="canonical"
-href="https://www.yangocean.com/fr/apps.html">
+<link rel="canonical" href="https://www.yangocean.com/fr/apps.html">
 
+<link rel="alternate" hreflang="en" href="https://www.yangocean.com/apps.html">
+<link rel="alternate" hreflang="ms" href="https://www.yangocean.com/ms/apps.html">
+<link rel="alternate" hreflang="zh" href="https://www.yangocean.com/zh/apps.html">
+<link rel="alternate" hreflang="fr" href="https://www.yangocean.com/fr/apps.html">
+<link rel="alternate" hreflang="es" href="https://www.yangocean.com/es/apps.html">
+<link rel="alternate" hreflang="my" href="https://www.yangocean.com/my/apps.html">
+<link rel="alternate" hreflang="x-default" href="https://www.yangocean.com/apps.html">
 
 <!-- Open Graph -->
-
-<meta property="og:title"
-content="Applications associées | Pleine conscience et bien-être quotidien">
-
+<meta property="og:title" content="Yangocean Mind &amp; Body 365 | Applications mobiles">
 <meta property="og:description"
-content="Découvrez des applications mobiles pour favoriser la pleine conscience, les habitudes saines, l'activité physique et le bien-être au quotidien.">
-
-<meta property="og:url"
-content="https://www.yangocean.com/fr/apps.html">
-
-<meta property="og:type"
-content="website">
-
+content="Découvrez quatre applications mobiles qui favorisent un mode de vie plus heureux, des habitudes saines, le bien-être émotionnel et l'apprentissage du Dhamma.">
+<meta property="og:url" content="https://www.yangocean.com/fr/apps.html">
+<meta property="og:type" content="website">
 <meta property="og:image"
 content="https://www.yangocean.com/images/og-image.jpg">
 
-
 <!-- Twitter -->
-
-<meta name="twitter:card"
-content="summary_large_image">
-
-<meta name="twitter:title"
-content="Applications associées | Yangocean">
-
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yangocean Mind &amp; Body 365 | Applications mobiles">
 <meta name="twitter:description"
-content="Découvrez des applications mobiles pour favoriser la pleine conscience, les habitudes saines, l'activité physique et le bien-être au quotidien.">
-
+content="Quatre applications mobiles pour soutenir la santé physique, la conscience émotionnelle, un mode de vie sain et la pratique du Dhamma.">
 <meta name="twitter:image"
 content="https://www.yangocean.com/images/og-image.jpg">
 
-
 <!-- AdSense -->
-
 <meta name="google-adsense-account"
 content="ca-pub-6929570744326515">
 
 <script async
 src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
-crossorigin="anonymous">
-</script>
-
+crossorigin="anonymous"></script>
 
 <style>
 
-/* =========================
-   HERO
-========================= */
+/* PAGE INTRODUCTION */
 
-.hero {
+.apps-hero {
     text-align: center;
-    padding: 45px 20px 30px;
+    padding: 55px 20px 30px;
 }
 
-.hero h1 {
-    margin-bottom: 15px;
+.apps-hero h1 {
+    color: #285943;
+    font-size: 2.2rem;
+    line-height: 1.3;
+    margin-bottom: 16px;
 }
 
-.hero p {
-    max-width: 760px;
+.apps-hero p {
+    max-width: 720px;
     margin: 0 auto;
     line-height: 1.8;
 }
 
+/* INTRODUCTION */
 
-/* =========================
-   INTRO
-========================= */
-
-.intro {
-    max-width: 800px;
+.apps-intro {
+    max-width: 780px;
     margin: 0 auto 35px;
+    padding: 0 18px;
     text-align: center;
-}
-
-.intro p {
     line-height: 1.8;
 }
 
-
-/* =========================
-   APP GRID
-========================= */
+/* APP GRID */
 
 .app-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 25px;
     margin: 35px 0;
+    align-items: stretch;
 }
+
+/* APP CARDS */
 
 .app-card {
     background: #ffffff;
-    border-radius: 14px;
-    padding: 25px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5ece6;
+    border-radius: 18px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.app-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.10);
 }
 
 .app-card h2 {
-    margin-top: 0;
-    margin-bottom: 12px;
+    color: #285943;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin: 0 0 14px;
 }
 
 .app-card p {
-    line-height: 1.7;
+    line-height: 1.75;
+    margin: 0 0 24px;
+    flex-grow: 1;
 }
 
-.app-link {
+/* APP ICONS */
+
+.app-icon {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    border-radius: 24px;
+    display: block;
+    margin: 0 auto 22px;
+}
+
+/* GOOGLE PLAY LINKS */
+
+.app-download {
     display: inline-block;
-    margin-top: 10px;
-    font-weight: 600;
-    color: #285943;
+    background: #285943;
+    color: #ffffff !important;
     text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: background 0.2s ease;
 }
 
-.app-link:hover {
-    text-decoration: underline;
+.app-download:hover {
+    background: #1d4231;
 }
 
+.app-download:focus-visible {
+    outline: 3px solid #9bc5a8;
+    outline-offset: 3px;
+}
 
-/* =========================
-   SMALL NOTE
-========================= */
+/* CLOSING SECTION */
 
-.app-note {
+.apps-note {
+    max-width: 760px;
+    margin: 55px auto;
+    padding: 0 18px;
     text-align: center;
-    max-width: 750px;
-    margin: 40px auto;
-    line-height: 1.8;
+    line-height: 1.9;
 }
 
+.apps-note h2 {
+    color: #285943;
+    font-size: 1.55rem;
+    margin-bottom: 18px;
+}
 
-/* =========================
-   READ ALOUD
-========================= */
+/* READ ALOUD */
 
 .read-aloud {
     text-align: center;
-    margin: 15px 0 35px;
+    margin: 20px 0 35px;
 }
 
 .read-aloud button {
     border: none;
     border-radius: 8px;
-    padding: 10px 18px;
+    padding: 11px 17px;
+    margin: 5px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
     background: #285943;
-    color: white;
+    color: #ffffff;
 }
 
 .read-aloud button:hover {
-    opacity: 0.9;
+    background: #1d4231;
 }
 
+.read-aloud button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
 
-/* =========================
-   RESPONSIVE
-========================= */
+/* NAVIGATION DROPDOWNS */
 
-@media (max-width: 800px) {
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #ffffff;
+    min-width: 215px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-radius: 8px;
+    padding: 8px 0;
+    z-index: 1000;
+    text-align: left;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: #285943;
+}
+
+.dropdown-content a:hover {
+    background: #f2f7f3;
+}
+
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content {
+    display: block;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .apps-hero {
+        padding: 38px 16px 25px;
+    }
+
+    .apps-hero h1 {
+        font-size: 1.8rem;
+    }
 
     .app-grid {
         grid-template-columns: 1fr;
+        gap: 20px;
+        margin: 25px 0;
     }
 
+    .app-card {
+        padding: 28px 22px;
+    }
+
+    .app-card p {
+        flex-grow: 0;
+    }
+
+    .apps-note {
+        margin: 40px auto;
+    }
+
+    .read-aloud button {
+        margin: 4px 2px;
+        padding: 10px 12px;
+    }
+
+    .dropdown-content {
+        min-width: 190px;
+    }
 }
 
 </style>
 
 </head>
 
-
 <body>
-
 
 <div class="container">
 
-
-<!-- =========================
-     NAVIGATION
-========================= -->
+<!-- NAVIGATION -->
 
 <header>
 
@@ -224,467 +308,533 @@ color:#285943;
 Yangocean
 </a>
 
-
-<!-- LANGUAGE -->
-
 <div>
-
 <a href="/apps.html">EN</a> |
 <a href="/ms/apps.html">BM</a> |
 <a href="/zh/apps.html">中文</a> |
 <a href="/fr/apps.html">FR</a> |
 <a href="/es/apps.html">ES</a> |
 <a href="/my/apps.html">မြန်မာ</a>
-
 </div>
 
 </div>
-
 
 <nav style="margin-top:18px; text-align:center;">
 
-<a href="/" style="margin:0 8px;">
-Accueil
-</a>
-
-
-<!-- MINDFUL LIVING -->
+<a href="/fr/" style="margin:0 8px;">Accueil</a>
 
 <span class="dropdown">
-
-<a href="/mindfulness.html" style="margin:0 8px;">
-🌿 Vivre en pleine conscience ▾
+<a href="/fr/mindfulness.html" style="margin:0 8px;">
+🌿 Vie en pleine conscience ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/mindfulness.html">
-🧘 Pleine conscience et Dhamma
-</a>
-
-<a href="/mindful-eating.html">
-🥗 Bien manger
-</a>
-
-<a href="/mindful-ethical-living.html">
-♻️ Mode de vie durable
-</a>
-
+<a href="/fr/mindfulness.html">🧘 Pleine conscience et Dhamma</a>
+<a href="/fr/mindful-eating.html">🥗 Alimentation en pleine conscience</a>
+<a href="/fr/mindful-ethical-living.html">♻️ Vie éthique et responsable</a>
 </span>
-
 </span>
-
-
-<!-- NATURE CONNECTION -->
 
 <span class="dropdown">
-
-<a href="/nature-connection.html" style="margin:0 8px;">
-🌳 Connexion à la nature ▾
+<a href="/fr/nature-connection.html" style="margin:0 8px;">
+🌳 Connexion avec la nature ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/nature-connection.html">
-🌳 Connexion à la nature
-</a>
-
-<a href="/eco.html">
-🌍 Sensibilisation à l'environnement
-</a>
-
-<a href="/blog.html">
-📝 Journal
-</a>
-
+<a href="/fr/nature-connection.html">🌳 Connexion avec la nature</a>
+<a href="/fr/eco.html">🌍 Sensibilisation à l'environnement</a>
+<a href="/fr/blog.html">📝 Journal</a>
 </span>
-
 </span>
-
-
-<!-- RELATED APPS -->
 
 <span class="dropdown">
-
 <a href="/fr/apps.html" style="margin:0 8px;">
 📱 Applications associées ▾
 </a>
 
 <span class="dropdown-content">
-
-<a href="/fr/apps.html">
-📱 Toutes les applications
-</a>
-
-<a href="/fr/apps.html#eft">
-🌿 Application Yangocean
-</a>
-
-<a href="/fr/apps.html#healthy-body">
-🥗 QuQu Healthy Body
-</a>
-
-<a href="/fr/apps.html#duidui-fit">
-🏃 DuoFit
-</a>
-
+<a href="/fr/apps.html">📱 Toutes les applications</a>
+<a href="/fr/apps.html#duidui-fit">🏃 DuiDui Fit</a>
+<a href="/fr/apps.html#healthy-body">🥗 QuQu Healthy Body</a>
+<a href="/fr/apps.html#eft">💚 Yangocean EFT Tapping</a>
+<a href="/fr/apps.html#dhamma-hall">🧘 Dhamma Hall</a>
+</span>
 </span>
 
-</span>
-<a href="/fr/search.html">Rechercher</a>
+<a href="/fr/search.html" style="margin:0 8px;">Recherche</a>
 
 </nav>
 
 </header>
 
-
-
-<!-- =========================
-     MAIN CONTENT
-========================= -->
+<!-- MAIN CONTENT -->
 
 <main id="content-to-read">
 
+<!-- HERO -->
 
-<!-- =========================
-     HERO
-========================= -->
+<section class="apps-hero">
 
-<section class="hero">
-
-<h1>📱 Applications associées</h1>
+<h1>🌿 Découvrez Yangocean Mind &amp; Body 365</h1>
 
 <p>
-Des outils numériques simples pour favoriser la pleine conscience,
-les habitudes saines, l'activité physique et le bien-être au quotidien.
+Un mode de vie plus heureux commence par les petites choses
+que nous faisons chaque jour. En prêtant attention à nos
+habitudes, à nos activités et à nos émotions, nous pouvons
+prendre des mesures significatives pour améliorer notre
+bien-être et notre qualité de vie.
 </p>
 
 </section>
 
+<!-- READ ALOUD -->
 
+<div class="read-aloud" aria-label="Commandes de lecture vocale">
 
-<!-- =========================
-     READ ALOUD
-========================= -->
-
-<div class="read-aloud">
-
-<button
-type="button"
-id="readAloudButton"
-aria-label="Lire cette page à voix haute">
-
+<button type="button" id="readAloudButton">
 🔊 Lire à voix haute
+</button>
 
+<button type="button" id="pauseResumeButton" disabled>
+⏸ Pause
+</button>
+
+<button type="button" id="stopReadingButton" disabled>
+⏹ Arrêter
 </button>
 
 </div>
 
+<!-- INTRODUCTION -->
 
-
-<!-- =========================
-     INTRO
-========================= -->
-
-<section class="intro">
+<section class="apps-intro">
 
 <p>
-Les applications présentées ci-dessous sont des produits
-numériques distincts, conçus pour accompagner différents
-aspects de la vie quotidienne.
+Yangocean Mind &amp; Body 365 réunit trois applications
+mobiles conçues pour encourager un mode de vie plus heureux
+et des habitudes quotidiennes plus saines.
+Ces applications mettent l'accent sur trois aspects
+importants du bien-être : l'activité physique,
+l'alimentation et la conscience émotionnelle.
 </p>
 
 <p>
-Cette page propose une brève présentation de chaque application
-ainsi que des liens vers leurs fiches officielles sur Google Play.
+Ces applications encouragent les utilisateurs à enregistrer
+régulièrement leurs activités et les informations personnelles
+pertinentes. En consultant leurs données à intervalles
+réguliers, ils peuvent mieux comprendre leurs habitudes,
+observer les changements et réfléchir à leurs progrès.
+</p>
+
+<p>
+Par exemple, un bilan hebdomadaire ou mensuel peut aider
+à reconnaître certaines habitudes, à apprécier les changements
+positifs et à identifier les aspects qui pourraient être améliorés.
+L'objectif n'est pas d'atteindre la perfection, mais de continuer
+à progresser grâce à de petites actions réalisables.
+</p>
+
+<p>
+Ces trois applications dédiées au mode de vie sont disponibles
+gratuitement sur Google Play Store.
+Choisissez le domaine que vous souhaitez améliorer et
+commencez votre parcours vers une vie plus heureuse et plus saine.
 </p>
 
 </section>
 
+<!-- APP GRID -->
 
+<section class="app-grid" aria-label="Applications mobiles Yangocean">
 
-<!-- =========================
-     APP GRID
-========================= -->
+<!-- APP 1: DUI DUI FIT -->
 
-<section>
+<article class="app-card" id="duidui-fit">
 
-<div class="app-grid">
+<img
+src="/images/duiduifit_logo.png"
+alt="Icône de l'application DuiDui Fit"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
 
-
-<!-- =========================
-     APP 1
-========================= -->
-
-<div class="app-card" id="eft">
-
-<h2>🌿 Application Yangocean</h2>
-
-<p>
-Un compagnon numérique qui encourage la pleine conscience
-et l'adoption de bonnes habitudes au quotidien.
-</p>
-
-<a
-href="https://play.google.com/store/apps/details?id=com.yangocean.app"
-target="_blank"
-rel="noopener noreferrer"
-class="app-link">
-
-📲 Voir sur Google Play →
-
-</a>
-
-</div>
-
-
-
-<!-- =========================
-     APP 2
-========================= -->
-
-<div class="app-card" id="healthy-body">
-
-<h2>🥗 QuQu Healthy Body</h2>
+<h2>🏃 DuiDui Fit</h2>
 
 <p>
-Une application mobile axée sur le bien-être, qui aide les
-utilisateurs à être plus attentifs à leur corps et à leurs
-habitudes quotidiennes en matière de santé.
-</p>
-
-<a
-href="https://play.google.com/store/apps/details?id=com.mindnbody365.ququhealthy_body"
-target="_blank"
-rel="noopener noreferrer"
-class="app-link">
-
-📲 Voir sur Google Play →
-
-</a>
-
-</div>
-
-
-
-<!-- =========================
-     APP 3
-========================= -->
-
-<div class="app-card" id="duidui-fit">
-
-<h2>🏃 DuoFit</h2>
-
-<p>
-Une application dédiée à la forme physique, conçue pour
-encourager l'activité physique et la pratique régulière
-d'exercices.
+Adoptez un mode de vie plus actif grâce à une activité
+physique régulière. Enregistrez vos exercices, votre humeur,
+votre IMC et votre poids afin de mieux comprendre vos habitudes
+d'activité et votre évolution personnelle.
+Consultez régulièrement vos données et encouragez-vous
+à maintenir des habitudes quotidiennes plus saines.
+Vos données personnelles sont conservées sur votre téléphone.
 </p>
 
 <a
 href="https://play.google.com/store/apps/details?id=com.yangocean.duiduifit"
 target="_blank"
 rel="noopener noreferrer"
-class="app-link">
+class="app-download">
 
-📲 Voir sur Google Play →
+📲 Télécharger gratuitement
 
 </a>
 
-</div>
+</article>
 
+<!-- APP 2: QUQU HEALTHY BODY -->
 
-</div>
+<article class="app-card" id="healthy-body">
+
+<img
+src="/images/ququ_icon.png"
+alt="Icône de l'application QuQu Healthy Body"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>🥗 QuQu Healthy Body</h2>
+
+<p>
+Développez de meilleures habitudes alimentaires en prêtant
+attention à vos choix alimentaires, à votre poids, à votre IMC
+et à votre nutrition. Enregistrez régulièrement les informations
+pertinentes et consultez vos données de temps à autre.
+Réfléchissez à vos habitudes alimentaires et envisagez
+de petits changements pratiques pour favoriser votre santé
+et votre bien-être général.
+Vos données personnelles sont conservées sur votre appareil.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.mindnbody365.ququhealthy_body"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Télécharger gratuitement
+
+</a>
+
+</article>
+
+<!-- APP 3: YANGOCEAN EFT TAPPING -->
+
+<article class="app-card" id="eft">
+
+<img
+src="/images/yangocean-eft.png"
+alt="Icône de l'application Yangocean EFT Tapping"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>💚 Yangocean EFT Tapping</h2>
+
+<p>
+Prenez un moment pour faire une pause, réfléchir
+et développer votre conscience émotionnelle.
+Découvrez des séances guidées d'EFT Tapping
+dans le cadre de votre routine de bien-être personnel.
+Une réflexion régulière peut vous aider à prendre conscience
+de vos émotions, à mieux comprendre vos réactions face
+aux expériences quotidiennes et à vous accorder du temps
+pour prendre soin de vous.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.yangocean.app"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Télécharger gratuitement
+
+</a>
+
+</article>
+
+<!-- APP 4: DHAMMA HALL -->
+
+<article class="app-card" id="dhamma-hall">
+
+<img
+src="/images/buddha_icon.png"
+alt="Icône de l'application Dhamma Hall"
+class="app-icon"
+width="120"
+height="120"
+loading="lazy">
+
+<h2>🧘 Dhamma Hall</h2>
+
+<p>
+Découvrez les enseignements du Bouddha et prenez le temps
+d'apprendre, de réfléchir et d'approfondir votre compréhension
+du Dhamma. Un espace numérique dédié à la pratique de la
+pleine conscience, au développement de la sagesse
+et à la cultivation de la paix intérieure.
+</p>
+
+<a
+href="https://play.google.com/store/apps/details?id=com.happycommunity.dhammahall"
+target="_blank"
+rel="noopener noreferrer"
+class="app-download">
+
+📲 Télécharger gratuitement
+
+</a>
+
+</article>
 
 </section>
 
+<!-- WELL-BEING REVIEW -->
 
+<section class="apps-note">
 
-<!-- =========================
-     SHORT NOTE
-========================= -->
-
-<section class="app-note">
+<h2>Petits pas, habitudes régulières, vie plus heureuse</h2>
 
 <p>
-Les outils numériques ne représentent qu'une partie du
-bien-être quotidien. Ils peuvent être utiles lorsqu'ils
-facilitent l'adoption régulière d'habitudes saines et
-d'une vie plus consciente.
+Le bien-être ne résulte pas d'une seule action.
+Il se construit progressivement grâce aux habitudes
+et aux choix que nous faisons chaque jour.
+</p>
+
+<p>
+Qu'il s'agisse d'être plus actif physiquement,
+de choisir des aliments plus sains ou de prendre
+du temps pour prendre soin de son bien-être émotionnel,
+chaque petit progrès compte.
+</p>
+
+<p>
+Enregistrez régulièrement vos activités lorsque cela est approprié.
+Prenez le temps, chaque semaine ou chaque mois,
+de faire le point sur vos progrès, de réfléchir à ce que vous
+avez appris et d'identifier ce que vous aimeriez améliorer.
+</p>
+
+<p>
+Soyez patient avec vous-même.
+Le changement peut prendre du temps,
+et la régularité est plus importante que la perfection.
+</p>
+
+<p>
+Merci de faire partie du parcours Yangocean ! 🙏
 </p>
 
 </section>
-
 
 </main>
 
-
-
-<!-- =========================
-     FOOTER
-========================= -->
+<!-- FOOTER -->
 
 <footer class="footer">
 
-<p>
-© 2026 Yangocean
-</p>
+<p>© 2026 Yangocean</p>
 
 <p>
-
-<a href="/about.html">À propos</a> |
-<a href="/contact.html">Contact</a> |
-<a href="/privacy.html">Politique de confidentialité</a> |
-<a href="/terms.html">Conditions d'utilisation</a>
-
+<a href="/fr/about.html">À propos</a> |
+<a href="/fr/contact.html">Contact</a> |
+<a href="/fr/privacy.html">Politique de confidentialité</a> |
+<a href="/fr/terms.html">Conditions d'utilisation</a>
 </p>
 
 </footer>
 
-
 </div>
 
-
-
-<!-- =========================
-     DROPDOWN STYLE
-========================= -->
-
-<style>
-
-.dropdown {
-    position: relative;
-    display: inline-block;
-}
-
-.dropdown-content {
-    display: none;
-    position: absolute;
-    background: white;
-    min-width: 210px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    border-radius: 8px;
-    padding: 8px 0;
-    z-index: 1000;
-    text-align: left;
-}
-
-.dropdown-content a {
-    display: block;
-    padding: 10px 15px;
-    text-decoration: none;
-    color: #285943;
-}
-
-.dropdown-content a:hover {
-    background: #f2f7f3;
-}
-
-.dropdown:hover .dropdown-content {
-    display: block;
-}
-
-</style>
-
-
-
-<!-- =========================
-     READ ALOUD
-========================= -->
+<!-- READ ALOUD SCRIPT -->
 
 <script>
 
-const readAloudButton =
-document.getElementById("readAloudButton");
+(function () {
 
+    const readButton =
+        document.getElementById("readAloudButton");
 
-readAloudButton.addEventListener("click", function () {
+    const pauseButton =
+        document.getElementById("pauseResumeButton");
+
+    const stopButton =
+        document.getElementById("stopReadingButton");
+
+    if (!readButton || !pauseButton || !stopButton) {
+        return;
+    }
 
     if (!("speechSynthesis" in window)) {
-
-        alert("La lecture à voix haute n'est pas prise en charge par ce navigateur.");
-
+        readButton.disabled = true;
+        readButton.textContent = "Lecture vocale non prise en charge";
         return;
+    }
+
+    let chunks = [];
+    let currentIndex = 0;
+    let isPaused = false;
+    let isStopped = true;
+    let runNumber = 0;
+
+    function getPageChunks() {
+
+        const main =
+            document.getElementById("content-to-read");
+
+        if (!main) return [];
+
+        const elements =
+            main.querySelectorAll("h1, h2, h3, p");
+
+        const pageText = Array.from(elements)
+            .map(element => element.innerText.trim())
+            .filter(Boolean)
+            .join(". ");
+
+        return pageText
+            .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+            ?.map(sentence => sentence.trim())
+            .filter(Boolean) || [];
 
     }
 
+    function resetButtons() {
 
-    if (speechSynthesis.speaking &&
-        !speechSynthesis.paused) {
+        readButton.textContent = "🔊 Lire à voix haute";
+        pauseButton.textContent = "⏸ Pause";
 
-        speechSynthesis.pause();
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
 
-        readAloudButton.textContent = "▶ Reprendre la lecture";
+        isPaused = false;
+        isStopped = true;
 
-        return;
-
-    }
-
-
-    if (speechSynthesis.paused) {
-
-        speechSynthesis.resume();
-
-        readAloudButton.textContent = "⏸ Mettre en pause";
-
-        return;
+        chunks = [];
+        currentIndex = 0;
 
     }
 
+    function speakCurrentChunk() {
 
-    const elements =
-    document.querySelectorAll(
-        "#content-to-read h1, " +
-        "#content-to-read h2, " +
-        "#content-to-read p"
-    );
+        if (isStopped || isPaused) return;
 
+        if (currentIndex >= chunks.length) {
+            resetButtons();
+            return;
+        }
 
-    let text = "";
+        const thisRun = runNumber;
 
-    elements.forEach(function (element) {
+        const utterance =
+            new SpeechSynthesisUtterance(
+                chunks[currentIndex]
+            );
 
-        text += element.innerText + " ";
+        utterance.lang = "fr-FR";
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+
+        utterance.onend = function () {
+
+            if (thisRun !== runNumber || isStopped || isPaused) {
+                return;
+            }
+
+            currentIndex++;
+
+            speakCurrentChunk();
+
+        };
+
+        utterance.onerror = function (event) {
+
+            if (thisRun !== runNumber) return;
+
+            if (
+                event.error === "canceled" ||
+                event.error === "interrupted"
+            ) {
+                return;
+            }
+
+            resetButtons();
+
+        };
+
+        window.speechSynthesis.speak(utterance);
+
+    }
+
+    readButton.addEventListener("click", function () {
+
+        runNumber++;
+
+        window.speechSynthesis.cancel();
+
+        chunks = getPageChunks();
+        currentIndex = 0;
+
+        if (!chunks.length) return;
+
+        isStopped = false;
+        isPaused = false;
+
+        pauseButton.disabled = false;
+        stopButton.disabled = false;
+
+        readButton.textContent = "🔊 Lecture en cours";
+        pauseButton.textContent = "⏸ Pause";
+
+        speakCurrentChunk();
 
     });
 
+    pauseButton.addEventListener("click", function () {
 
-    const speech =
-    new SpeechSynthesisUtterance(text);
+        if (isStopped) return;
 
-    speech.rate = 0.95;
+        if (!isPaused) {
 
-    speech.pitch = 1;
+            isPaused = true;
 
-    speech.lang = "fr-FR";
+            // Annule la phrase en cours.
+            // Lors de la reprise, cette phrase sera relue depuis le début.
+            runNumber++;
 
+            window.speechSynthesis.cancel();
 
-    speech.onend = function () {
+            pauseButton.textContent = "▶ Reprendre";
 
-        readAloudButton.textContent =
-        "🔊 Lire à voix haute";
+        } else {
 
-    };
+            isPaused = false;
 
+            pauseButton.textContent = "⏸ Pause";
 
-    speech.onerror = function () {
+            speakCurrentChunk();
 
-        readAloudButton.textContent =
-        "🔊 Lire à voix haute";
+        }
 
-    };
+    });
 
+    stopButton.addEventListener("click", function () {
 
-    speechSynthesis.speak(speech);
+        runNumber++;
 
-    readAloudButton.textContent =
-    "⏸ Mettre en pause";
+        window.speechSynthesis.cancel();
 
-});
+        resetButtons();
+
+    });
+
+})();
 
 </script>
 
-
 </body>
-
 </html>
