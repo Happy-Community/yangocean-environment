@@ -14,6 +14,8 @@ content="Discover how mindful eating, balanced food choices, TCM-inspired dietar
 <meta name="keywords"
 content="mindful eating, stress management, mindful living, healthy eating, TCM food choices, mindful breathing, nutrition, Yangocean">
 
+<meta name="robots" content="index, follow">
+
 <link rel="canonical"
 href="https://www.yangocean.com/blog/mindful-eating-and-stress-management.html">
 
@@ -25,65 +27,259 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
 
 <meta property="og:type" content="article">
 
+<meta property="og:url"
+content="https://www.yangocean.com/blog/mindful-eating-and-stress-management.html">
+
+<link rel="icon" href="/favicon.ico">
+
+<!-- Google AdSense -->
+<script async
+src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
+crossorigin="anonymous"></script>
+
 <style>
-.article-page {
-    max-width: 1000px;
+
+:root {
+    --green: #285943;
+    --green-dark: #204533;
+    --green-light: #eaf2e8;
+    --cream: #fbfaf5;
+    --text: #303b34;
+    --muted: #607064;
+    --white: #ffffff;
+    --border: #dce5da;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 1.85;
+}
+
+a {
+    color: var(--green);
+}
+
+a:hover {
+    color: var(--green-dark);
+}
+
+/* ==================================
+   YANGOCEAN HEADER
+================================== */
+
+.site-header {
+    background: var(--white);
+    padding: 20px 5% 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+    max-width: 1150px;
     margin: 0 auto;
-    padding: 20px;
-    line-height: 1.8;
-    color: #333;
+}
+
+.site-brand {
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.brand-name {
+    display: inline-block;
+    color: var(--green);
+    font-size: 1.8rem;
+    font-weight: bold;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.brand-tagline {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    letter-spacing: 0.2px;
+}
+
+/* LANGUAGE MENU */
+
+.language-nav {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0 0 15px;
+    font-size: 0.9rem;
+}
+
+.language-nav a {
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* MAIN NAVIGATION */
+
+.main-nav {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 14px 0;
+    border-top: 1px solid #edf0e9;
+}
+
+.main-nav > a,
+.main-nav summary {
+    color: var(--text);
+    font-size: 0.96rem;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.main-nav > a:hover,
+.main-nav summary:hover {
+    color: var(--green);
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown summary {
+    list-style: none;
+}
+
+.dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdown summary::after {
+    content: " ▾";
+    font-size: 0.8rem;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    min-width: 235px;
+    padding: 8px;
+    margin-top: 8px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.dropdown[open] .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 9px 12px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.dropdown-menu a:hover {
+    background: var(--green-light);
+}
+
+/* ==================================
+   ARTICLE LAYOUT
+================================== */
+
+.article-page {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 25px 5%;
 }
 
 .article-hero {
     text-align: center;
-    padding: 25px 15px;
+    padding: 50px 15px 35px;
 }
 
 .article-hero h1 {
-    line-height: 1.35;
-    margin-bottom: 15px;
+    max-width: 950px;
+    margin: 0 auto 22px;
+    color: var(--green);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    line-height: 1.3;
 }
 
 .article-hero p {
     max-width: 850px;
-    margin: 12px auto;
+    margin: 15px auto;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.85;
 }
 
 .article-content {
-    max-width: 850px;
+    max-width: 900px;
     margin: 0 auto;
+    padding: 32px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 .article-content h2 {
-    color: #42634b;
-    margin-top: 35px;
-    margin-bottom: 12px;
-    line-height: 1.4;
+    color: var(--green);
+    font-size: 29px;
+    margin-top: 42px;
+    margin-bottom: 18px;
+    line-height: 1.45;
 }
 
 .article-content h3 {
     color: #58745d;
-    margin-top: 24px;
-    margin-bottom: 8px;
+    font-size: 23px;
+    margin-top: 30px;
+    margin-bottom: 12px;
+    line-height: 1.5;
 }
 
 .article-content p {
-    margin-bottom: 16px;
+    font-size: 18px;
+    line-height: 1.9;
+    margin-bottom: 20px;
 }
 
 .article-content ul,
 .article-content ol {
-    padding-left: 25px;
-    margin-bottom: 20px;
+    padding-left: 30px;
+    margin-bottom: 25px;
+    font-size: 18px;
+    line-height: 1.9;
 }
 
 .article-content li {
-    margin-bottom: 9px;
+    margin-bottom: 12px;
 }
+
+/* DECORATIVE IMAGES */
 
 .article-divider {
     text-align: center;
-    margin: 35px auto;
+    margin: 40px auto;
     padding: 5px 0;
 }
 
@@ -95,27 +291,30 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
     margin: 0 auto;
 }
 
+/* READ ALOUD */
+
 .read-aloud-controls {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin: 22px auto;
+    margin: 25px auto;
 }
 
 .read-aloud-controls button {
-    border: none;
+    border: 1px solid var(--green);
     border-radius: 6px;
-    padding: 11px 18px;
+    padding: 12px 20px;
     cursor: pointer;
-    font-size: 15px;
-    background: #52765a;
+    font-size: 16px;
+    font-weight: bold;
+    background: var(--green);
     color: white;
 }
 
 .read-aloud-controls button:hover {
-    background: #3e6046;
+    background: var(--green-dark);
 }
 
 .read-aloud-controls button:disabled {
@@ -125,44 +324,213 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
 
 #readingStatus {
     text-align: center;
-    font-size: 14px;
-    color: #58745d;
-    min-height: 24px;
-    margin: 8px 0 18px;
+    font-size: 16px;
+    color: var(--muted);
+    min-height: 28px;
+    margin: 10px 0 20px;
 }
+
+/* ARTICLE NOTE */
 
 .article-note {
     background: #f4f7f1;
-    border-left: 4px solid #8ba58a;
-    padding: 15px 18px;
-    margin: 22px 0;
+    border-left: 5px solid #8ba58a;
+    padding: 20px 22px;
+    margin: 28px 0;
+    font-size: 18px;
+    line-height: 1.85;
 }
+
+/* CLOSING MESSAGE */
 
 .article-closing {
     text-align: center;
-    font-size: 1.05em;
-    color: #42634b;
-    margin: 30px 0;
+    font-size: 20px;
+    color: var(--green);
+    margin: 40px 0;
 }
 
-@media (max-width: 600px) {
+/* FOOTER */
+
+footer {
+    margin-top: 50px;
+    padding: 28px 5%;
+    background: #edf2e9;
+    color: var(--muted);
+    text-align: center;
+    font-size: 16px;
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+footer a {
+    text-decoration: none;
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.read-aloud-controls button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #91b79b;
+    outline-offset: 3px;
+}
+
+/* ==================================
+   MOBILE RESPONSIVE
+================================== */
+
+@media (max-width: 760px) {
+
+    .site-header {
+        padding: 18px 5% 0;
+    }
+
+    .language-nav {
+        justify-content: flex-start;
+        gap: 14px;
+    }
+
+    .main-nav {
+        gap: 12px 18px;
+    }
+
+    .dropdown-menu {
+        position: static;
+        min-width: 0;
+        margin-top: 5px;
+        box-shadow: none;
+    }
+
     .article-page {
-        padding: 14px;
+        padding: 15px 4%;
     }
 
     .article-hero {
-        padding: 15px 5px;
+        padding: 35px 5px 25px;
+    }
+
+    .article-hero h1 {
+        font-size: 29px;
+    }
+
+    .article-hero p {
+        font-size: 17px;
+    }
+
+    .article-content {
+        padding: 22px;
+    }
+
+    .article-content h2 {
+        font-size: 25px;
+    }
+
+    .article-content h3 {
+        font-size: 21px;
+    }
+
+    .article-content p,
+    .article-content ul,
+    .article-content ol {
+        font-size: 17px;
+    }
+
+    .article-note {
+        font-size: 17px;
     }
 
     .read-aloud-controls button {
-        padding: 10px 13px;
+        padding: 11px 15px;
+        font-size: 15px;
     }
 }
-</style>
 
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+</style>
 </head>
 
 <body>
+
+<!-- ==================================
+     YANGOCEAN HEADER AND NAVIGATION
+================================== -->
+
+<header class="site-header">
+
+    <div class="header-inner">
+
+        <div class="site-brand">
+
+            <a href="/" class="brand-name">Yangocean</a>
+
+            <p class="brand-tagline">
+                Mindfulness • Ethical Choices • Everyday Responsibility
+            </p>
+
+        </div>
+
+        <nav class="language-nav" aria-label="Language navigation">
+            <a href="/">EN</a>
+            <a href="/ms/">BM</a>
+            <a href="/zh/">中文</a>
+            <a href="/fr/">FR</a>
+            <a href="/es/">ES</a>
+            <a href="/my/">မြန်မာ</a>
+        </nav>
+
+        <nav class="main-nav" aria-label="Main navigation">
+
+            <a href="/">Home</a>
+
+            <details class="dropdown">
+                <summary>🌿 Mindful Living</summary>
+
+                <div class="dropdown-menu">
+                    <a href="/mindfulness.html">🧘 Mindfulness &amp; Dhamma</a>
+                    <a href="/mindful-ethical-living.html">💚 Mindful &amp; Ethical Living</a>
+                    <a href="/mindful-eating.html">🥗 Mindful Eating</a>
+                    <a href="/mindful-food.html">🍲 Mindful Food &amp; Food Videos</a>
+                </div>
+            </details>
+
+            <details class="dropdown">
+                <summary>🌳 Nature Connection</summary>
+
+                <div class="dropdown-menu">
+                    <a href="/nature-connection.html">🌳 Nature Connection</a>
+                    <a href="/blog.html">📝 Journal</a>
+                    <a href="/eco.html">📰 Environmental Reading</a>
+                </div>
+            </details>
+
+            <details class="dropdown">
+                <summary>📱 Related Apps</summary>
+
+                <div class="dropdown-menu">
+                    <a href="/apps.html">📱 All Apps</a>
+                </div>
+            </details>
+
+            <a href="/search.html">Search</a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- ==================================
+     ARTICLE
+================================== -->
 
 <main id="content-to-read" class="article-page">
 
@@ -192,15 +560,15 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         <div class="read-aloud-controls">
 
             <button type="button" id="readButton">
-                Read Aloud
+                🔊 Read Aloud
             </button>
 
             <button type="button" id="pauseResumeButton" disabled>
-                Pause
+                ⏸ Pause
             </button>
 
             <button type="button" id="stopButton" disabled>
-                Stop
+                ⏹ Stop
             </button>
 
         </div>
@@ -226,11 +594,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
             appreciate what we have and reconnect with ourselves.
         </p>
 
-
-        <!-- DECORATIVE DIVIDER 1
-             Replace this image with your first selected embroidery pattern.
-             Suggested file: /images/birdnature.png
-        -->
+        <!-- DECORATIVE DIVIDER 1 -->
 
         <div class="article-divider">
             <img
@@ -283,6 +647,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
             and repeatedly thinking about past difficulties can make
             us feel mentally exhausted.
         </p>
+
 
         <h2>How Stress Can Affect the Body and Mind</h2>
 
@@ -394,10 +759,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         </p>
 
 
-        <!-- DECORATIVE DIVIDER 2
-             Replace this image with your second selected embroidery pattern.
-             Suggested file: /images/pumpkin.png
-        -->
+        <!-- DECORATIVE DIVIDER 2 -->
 
         <div class="article-divider">
             <img
@@ -655,9 +1017,11 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         </p>
 
         <div class="article-closing">
+
             <p><strong>Eat slowly. Breathe gently. Walk mindfully.</strong></p>
 
             <p><strong>Listen attentively. Do one thing at a time.</strong></p>
+
         </div>
 
         <p>
@@ -681,7 +1045,33 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
 </main>
 
 
+<!-- ==================================
+     YANGOCEAN FOOTER
+================================== -->
+
+<footer>
+
+    <p>
+        <a href="/">Home</a> ·
+        <a href="/about.html">About Yangocean</a> ·
+        <a href="/blog.html">Journal</a> ·
+        <a href="/apps.html">Related Apps</a>
+    </p>
+
+    <p>
+        © <span id="currentYear"></span> Yangocean.
+        Thoughtful living, everyday learning and connection with nature.
+    </p>
+
+</footer>
+
+
+<!-- ==================================
+     READ ALOUD FUNCTIONALITY
+================================== -->
+
 <script>
+
 (function () {
 
     "use strict";
@@ -737,7 +1127,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         stopButton.disabled = !isReading;
 
         pauseResumeButton.textContent =
-            isPaused ? "Resume" : "Pause";
+            isPaused ? "▶ Resume" : "⏸ Pause";
     }
 
 
@@ -753,7 +1143,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
             sentences[currentIndex]
         );
 
-        utterance.lang = document.documentElement.lang || "en";
+        utterance.lang = "en-US";
         utterance.rate = 0.95;
         utterance.pitch = 1;
 
@@ -819,7 +1209,6 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         if (!("speechSynthesis" in window)) {
             readingStatus.textContent =
                 "Sorry, your browser does not support Read Aloud.";
-
             return;
         }
 
@@ -830,7 +1219,6 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
         if (!sentences.length) {
             readingStatus.textContent =
                 "No article text was found.";
-
             return;
         }
 
@@ -929,6 +1317,35 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
     stopButton.addEventListener("click", stopReading);
 
 
+    /* Current year */
+
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+
+
+    /* Close other navigation dropdowns when one is opened */
+
+    document.querySelectorAll(".dropdown").forEach(function (dropdown) {
+
+        dropdown.addEventListener("toggle", function () {
+
+            if (dropdown.open) {
+
+                document.querySelectorAll(".dropdown").forEach(function (other) {
+
+                    if (other !== dropdown) {
+                        other.open = false;
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+
     window.addEventListener("beforeunload", function () {
 
         if ("speechSynthesis" in window) {
@@ -938,6 +1355,7 @@ content="Explore mindful eating, balanced nutrition, gentle breathing and everyd
     });
 
 })();
+
 </script>
 
 </body>
