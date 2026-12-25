@@ -791,6 +791,7 @@ footer a {
 </footer>
 
 <script>
+
 /* Daily Reflection */
 
 const reflections = [
@@ -806,19 +807,21 @@ const reflections = [
     "We can learn from everyday experiences without needing to be perfect."
 ];
 
-const reflectionIndex = Math.floor(
-    Date.now() / 86400000
-) % reflections.length;
+const reflectionIndex = Math.floor(Date.now() / 86400000) % reflections.length;
 
 document.getElementById("reflectionText").textContent =
     reflections[reflectionIndex];
+
 
 /* Current year */
 
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
 
-/* Android-friendly Read Aloud */
+
+/* Read Aloud */
+
+const synth = window.speechSynthesis;
 
 let readingChunks = [];
 let currentChunk = 0;
@@ -827,57 +830,71 @@ let isReading = false;
 let isPaused = false;
 let readingSession = 0;
 
+
 function updatePauseResumeButton() {
+
     const button = document.getElementById("pauseResumeButton");
+
     if (button) {
         button.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
     }
 }
 
+
 function startReading() {
+
     if (!("speechSynthesis" in window)) {
         alert("Sorry, your browser does not support Read Aloud.");
-        return;
-    }
-
-    if (isPaused && isReading) {
-        resumeReading();
         return;
     }
 
     if (isReading) return;
 
     const page = document.getElementById("pageContent");
+
     const textToRead = page.innerText
         .replace(/🔊|⏸|▶|⏹/g, "")
         .replace(/Read Aloud|Resume|Pause|Stop/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
-    readingChunks = textToRead.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    readingChunks =
+        textToRead.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+
+    if (!readingChunks.length) return;
+
     currentChunk = 0;
     isReading = true;
     isPaused = false;
+
     readingSession++;
 
+    synth.cancel();
+
     updatePauseResumeButton();
-    window.speechSynthesis.cancel();
 
     speakNextChunk(readingSession);
 }
 
+
 function speakNextChunk(activeSession) {
+
     if (
         activeSession !== readingSession ||
         !isReading ||
         isPaused
-    ) return;
+    ) {
+        return;
+    }
 
     if (currentChunk >= readingChunks.length) {
+
         isReading = false;
         isPaused = false;
         readingUtterance = null;
+
         updatePauseResumeButton();
+
         return;
     }
 
@@ -887,13 +904,28 @@ function speakNextChunk(activeSession) {
 
     readingUtterance.lang = "en-US";
     readingUtterance.rate = 0.95;
+    readingUtterance.pitch = 1;
+
+    const voices = synth.getVoices();
+
+    const preferredVoice =
+        voices.find(v => v.lang === "en-US") ||
+        voices.find(v => v.lang === "en-GB") ||
+        voices.find(v => v.lang.startsWith("en"));
+
+    if (preferredVoice) {
+        readingUtterance.voice = preferredVoice;
+    }
 
     readingUtterance.onend = function () {
+
         if (
             activeSession !== readingSession ||
             !isReading ||
             isPaused
-        ) return;
+        ) {
+            return;
+        }
 
         currentChunk++;
 
@@ -903,54 +935,59 @@ function speakNextChunk(activeSession) {
     };
 
     readingUtterance.onerror = function (event) {
-        if (
-            activeSession !== readingSession ||
-            !isReading ||
-            isPaused
-        ) return;
 
-        if (event.error === "canceled" || event.error === "interrupted") {
+        if (activeSession !== readingSession) return;
+
+        if (
+            event.error === "canceled" ||
+            event.error === "interrupted"
+        ) {
             return;
         }
 
+        if (!isReading || isPaused) return;
+
         currentChunk++;
+
         setTimeout(function () {
             speakNextChunk(activeSession);
         }, 120);
     };
 
-    window.speechSynthesis.speak(readingUtterance);
+    synth.speak(readingUtterance);
 }
 
+
+/* Pause: do not cancel the current speech */
+
 function pauseReading() {
+
     if (!isReading || isPaused) return;
 
     isPaused = true;
-    readingSession++;
-    window.speechSynthesis.cancel();
+
+    synth.pause();
+
     updatePauseResumeButton();
 }
 
+
+/* Resume: continue the existing speech */
+
 function resumeReading() {
+
     if (!isReading || !isPaused) return;
 
     isPaused = false;
+
+    synth.resume();
+
     updatePauseResumeButton();
-
-    const resumeSession = readingSession;
-
-    setTimeout(function () {
-        if (
-            resumeSession === readingSession &&
-            isReading &&
-            !isPaused
-        ) {
-            speakNextChunk(resumeSession);
-        }
-    }, 300);
 }
 
+
 function togglePauseResume() {
+
     if (isPaused) {
         resumeReading();
     } else {
@@ -958,32 +995,55 @@ function togglePauseResume() {
     }
 }
 
+
+/* Stop */
+
 function stopReading() {
+
     readingSession++;
-    window.speechSynthesis.cancel();
+
+    synth.cancel();
 
     readingUtterance = null;
     readingChunks = [];
     currentChunk = 0;
+
     isReading = false;
     isPaused = false;
 
     updatePauseResumeButton();
 }
 
+
 /* Close other navigation dropdowns when one is opened */
 
 document.querySelectorAll(".dropdown").forEach(function (dropdown) {
+
     dropdown.addEventListener("toggle", function () {
+
         if (dropdown.open) {
+
             document.querySelectorAll(".dropdown").forEach(function (other) {
+
                 if (other !== dropdown) {
                     other.open = false;
                 }
+
             });
+
         }
+
     });
+
 });
+
+
+/* Stop speech when leaving the page */
+
+window.addEventListener("beforeunload", function () {
+    synth.cancel();
+});
+
 </script>
 
 </body>
