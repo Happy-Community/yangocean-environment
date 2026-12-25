@@ -438,6 +438,51 @@ footer a {
         scroll-behavior: auto;
     }
 }
+
+
+/* TEMPORARY CHRISTMAS POSTCARD */
+
+.christmas-feature {
+    margin: 10px 0 35px;
+    padding: 28px 24px;
+    background: #f8faf6;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.christmas-feature h2 {
+    color: var(--green);
+    font-size: 1.7rem;
+    margin: 0 0 12px;
+}
+
+.christmas-feature p {
+    color: var(--muted);
+    margin-bottom: 22px;
+}
+
+.christmas-feature img {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+@media (max-width: 600px) {
+    .christmas-feature {
+        padding: 20px 15px;
+    }
+
+    .christmas-feature h2 {
+        font-size: 1.4rem;
+    }
+}
+
+    
 </style>
 
 
@@ -520,6 +565,26 @@ footer a {
         </div>
         <p class="small-note">Listen to the main content of this page.</p>
     </div>
+
+<!-- TEMPORARY CHRISTMAS POSTCARD -->
+
+<section class="christmas-feature" id="christmas-postcard">
+
+    <h2>🎄 A Christmas Wish from Yangocean</h2>
+
+    <p>
+        Wishing everyone a Christmas filled with peace,
+        kindness, joy and meaningful moments.
+        May we continue to care for one another and
+        appreciate the beauty of the world around us.
+    </p>
+
+    <img
+        src="/images/merry-christmas-yangocean.png"
+        alt="Merry Christmas greeting postcard from Yangocean"
+        loading="eager">
+
+</section>
 
 
 <section id="about">
