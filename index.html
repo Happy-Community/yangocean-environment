@@ -2,34 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Yangocean | Mindfulness, Ethical Choices &amp; Everyday Responsibility</title>
 
+<title>Yangocean | Mindful Living, Nature & Ethical Choices</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 
 <!-- Google AdSense -->
 <script async
 src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6929570744326515"
 crossorigin="anonymous"></script>
 
-
 <meta name="description"
-content="Explore mindful and ethical living through everyday choices, kindness, personal responsibility, thoughtful consumption, reducing waste and caring for people and the natural world.">
+content="Explore practical guides to mindfulness, mindful eating, ethical living and nature connection. Learn through everyday examples, thoughtful reflections and simple actions.">
 
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://www.yangocean.com/">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Yangocean | Mindfulness, Ethical Choices &amp; Everyday Responsibility">    
+<meta property="og:title"
+content="Yangocean | Mindful Living, Nature & Ethical Choices">
 <meta property="og:description"
-content="Discover mindful living, nature connection and simple ways to care for ourselves and our environment.">
+content="Practical learning and reflections on mindfulness, mindful eating, ethical choices and our connection with nature.">
 <meta property="og:url" content="https://www.yangocean.com/">
 
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Yangocean | Mindful Living & Nature">
+<meta name="twitter:title"
+content="Yangocean | Mindful Living & Nature">
 <meta name="twitter:description"
-content="Explore mindful and ethical living through everyday choices, kindness, personal responsibility, thoughtful consumption and care for the natural world.">
+content="Explore mindfulness, ethical living, mindful eating and nature connection through practical guides and reflections.">
 
 <link rel="icon" href="/favicon.ico">
 
@@ -208,7 +208,7 @@ main {
 }
 
 .hero p {
-    max-width: 760px;
+    max-width: 780px;
     margin: 0 auto 22px;
     color: var(--muted);
     font-size: 1.1rem;
@@ -216,7 +216,7 @@ main {
 
 .hero-link {
     display: inline-block;
-    margin-top: 8px;
+    margin: 8px 6px 0;
     padding: 10px 22px;
     background: var(--green);
     color: var(--white);
@@ -227,6 +227,16 @@ main {
 .hero-link:hover {
     background: var(--green-dark);
     color: var(--white);
+}
+
+.hero-link.secondary {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid var(--border);
+}
+
+.hero-link.secondary:hover {
+    background: #dcebd9;
 }
 
 section {
@@ -243,6 +253,10 @@ section h2 {
     color: var(--green);
     font-size: 1.65rem;
     line-height: 1.35;
+}
+
+section h3 {
+    color: var(--green);
 }
 
 .section-intro {
@@ -272,7 +286,6 @@ section h2 {
 
 .content-card h3 {
     margin: 0 0 10px;
-    color: var(--green);
     font-size: 1.15rem;
 }
 
@@ -283,6 +296,10 @@ section h2 {
 .content-card a {
     font-weight: bold;
     text-decoration: none;
+}
+
+.content-card ul {
+    padding-left: 20px;
 }
 
 .reflection {
@@ -313,6 +330,7 @@ section h2 {
 
 .journal-item {
     padding: 18px;
+    background: #f8faf6;
     border: 1px solid var(--border);
     border-radius: 8px;
 }
@@ -320,10 +338,6 @@ section h2 {
 .journal-item h3 {
     margin: 0 0 8px;
     font-size: 1.1rem;
-}
-
-.journal-item h3 a {
-    text-decoration: none;
 }
 
 .journal-item p {
@@ -398,6 +412,12 @@ footer a {
     text-decoration: none;
 }
 
+@media (max-width: 900px) {
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 760px) {
     header {
         padding: 18px 5% 0;
@@ -438,54 +458,7 @@ footer a {
         scroll-behavior: auto;
     }
 }
-
-
-/* TEMPORARY CHRISTMAS POSTCARD */
-
-.christmas-feature {
-    margin: 10px 0 35px;
-    padding: 28px 24px;
-    background: #f8faf6;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    text-align: center;
-}
-
-.christmas-feature h2 {
-    color: var(--green);
-    font-size: 1.7rem;
-    margin: 0 0 12px;
-}
-
-.christmas-feature p {
-    color: var(--muted);
-    margin-bottom: 22px;
-}
-
-.christmas-feature img {
-    display: block;
-    width: 100%;
-    max-width: 760px;
-    height: auto;
-    margin: 0 auto;
-    border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-}
-
-@media (max-width: 600px) {
-    .christmas-feature {
-        padding: 20px 15px;
-    }
-
-    .christmas-feature h2 {
-        font-size: 1.4rem;
-    }
-}
-
-    
 </style>
-
-
 </head>
 
 <body>
@@ -495,8 +468,9 @@ footer a {
 
         <div class="site-brand">
             <a href="/" class="brand-name">Yangocean</a>
+
             <p class="brand-tagline">
-            Mindfulness • Ethical Choices • Everyday Responsibility
+                Mindfulness • Ethical Choices • Everyday Responsibility
             </p>
         </div>
 
@@ -507,10 +481,10 @@ footer a {
             <a href="/fr/">FR</a>
             <a href="/es/">ES</a>
             <a href="/my/">မြန်မာ</a>
-
         </nav>
 
         <nav class="main-nav" aria-label="Main navigation">
+
             <a href="/">Home</a>
 
             <details class="dropdown">
@@ -520,7 +494,6 @@ footer a {
                     <a href="/mindful-ethical-living.html">💚 Mindful &amp; Ethical Living</a>
                     <a href="/mindful-eating.html">🥗 Mindful Eating</a>
                     <a href="/mindful-food.html">🍲 Mindful Food &amp; Food Videos</a>
-                    
                 </div>
             </details>
 
@@ -539,247 +512,609 @@ footer a {
                     <a href="/apps.html">📱 All Apps</a>
                 </div>
             </details>
-            <a href="/search.html">Search</a>
-        </nav>
 
+            <a href="/search.html">Search</a>
+
+        </nav>
     </div>
 </header>
 
 <main id="pageContent">
 
+    <!-- INTRODUCTION -->
+
     <div class="hero">
+
         <h1>Living Mindfully, Connecting with Nature</h1>
 
         <p>
-            Small moments of awareness can help us understand ourselves,
-            appreciate the natural world and make thoughtful choices
-            in everyday life.
+            How we think, eat, use resources and interact with the
+            world around us shapes our everyday lives. Yangocean
+            explores these connections through practical learning,
+            thoughtful observations and simple ideas that we can
+            apply in our daily routines.
         </p>
 
-        <a class="hero-link" href="/apps.html">Explore the Apps</a>
+        <a class="hero-link" href="#discover">
+            Explore Learning Topics
+        </a>
+
+        <a class="hero-link secondary" href="/blog.html">
+            Visit the Journal
+        </a>
 
         <div class="read-aloud-controls" aria-label="Read aloud controls">
-            <button type="button" onclick="startReading()">🔊 Read Aloud</button>
-            <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ Pause</button>
-            <button type="button" onclick="stopReading()">⏹ Stop</button>
+            <button type="button" onclick="startReading()">
+                🔊 Read Aloud
+            </button>
+
+            <button type="button"
+                    id="pauseResumeButton"
+                    onclick="togglePauseResume()">
+                ⏸ Pause
+            </button>
+
+            <button type="button" onclick="stopReading()">
+                ⏹ Stop
+            </button>
         </div>
-        <p class="small-note">Listen to the main content of this page.</p>
+
+        <p class="small-note">
+            Listen to the main content of this page.
+        </p>
+
     </div>
 
-<!-- TEMPORARY CHRISTMAS POSTCARD -->
 
-<section class="christmas-feature" id="christmas-postcard">
+    <!-- ABOUT YANGOCEAN -->
 
-    <h2>🎄 A Christmas Wish from Yangocean</h2>
+    <section id="about">
 
-    <p>
-        Wishing everyone a Christmas filled with peace,
-        kindness, joy and meaningful moments.
-        May we continue to care for one another and
-        appreciate the beauty of the world around us.
-    </p>
+        <h2>🌿 About Yangocean</h2>
 
-    <img
-        src="/images/merry-christmas-yangocean.jpg"
-        alt="Merry Christmas greeting postcard from Yangocean"
-        loading="eager">
+        <p>
+            Yangocean is an independent educational and creative
+            project exploring mindfulness, ethical choices,
+            everyday responsibility and our relationship with nature.
+        </p>
 
-</section>
+        <p>
+            The website brings together learning materials,
+            practical guides, reflections and observations about
+            subjects that are part of ordinary life. These include
+            the food we eat, the way we treat other people, how we
+            use resources and how we understand the natural
+            environment around us.
+        </p>
+
+        <p>
+            Rather than presenting mindful living as a fixed
+            destination, Yangocean encourages curiosity, observation
+            and continuous learning. A small change in understanding
+            can influence how we approach an everyday situation.
+        </p>
+
+        <p>
+            The purpose is to make useful ideas easier to explore
+            and relate to real experiences.
+        </p>
+
+    </section>
 
 
-<section id="about">
-    <h2>🌿 A Little More About Yangocean</h2>
-
-    <p>
-        Yangocean is an independent educational and creative project
-        exploring mindful living, ethical choices, nature connection
-        and everyday responsibility.
-    </p>
-
-    <p>
-        Inspired by a personal connection with nature, this website
-        shares practical guides, original observations and reflections
-        on the choices we make in daily life — from the food we eat
-        to the way we care for plants, use resources, treat others
-        and interact with the natural world.
-    </p>
-
-    <p>
-        The aim is not to be perfect, but to keep learning, observing
-        and making more thoughtful choices, one step at a time.
-    </p>
-</section>
+    <!-- MAIN LEARNING AREAS -->
 
     <section id="discover">
-        <h2>Explore Everyday Mindfulness</h2>
+
+        <h2>Explore Our Learning Areas</h2>
 
         <p class="section-intro">
-            Begin with a subject that interests you and explore it at your
-            own pace.
+            Each topic looks at a different part of everyday life.
+            Explore the subjects that interest you and learn at
+            your own pace.
         </p>
 
         <div class="card-grid">
 
             <article class="content-card">
+
                 <span class="card-icon" aria-hidden="true">🧘</span>
+
                 <h3>Mindfulness &amp; Dhamma</h3>
+
                 <p>
-                    Explore awareness, reflection and timeless teachings
-                    that may help us understand our thoughts, actions
-                    and everyday experiences.
+                    Explore awareness, attention and reflection.
+                    Learn how observing thoughts, feelings and
+                    everyday experiences can help us understand
+                    our reactions and behaviour.
                 </p>
-                <a href="/mindfulness.html">Explore mindfulness →</a>
+
+                <p>
+                    Topics include mindfulness practice,
+                    meditation, Buddhist teachings and the
+                    development of awareness.
+                </p>
+
+                <a href="/mindfulness.html">
+                    Explore Mindfulness &amp; Dhamma →
+                </a>
+
             </article>
 
+
             <article class="content-card">
+
                 <span class="card-icon" aria-hidden="true">🥗</span>
+
                 <h3>Mindful Eating</h3>
+
                 <p>
-                    Bring more attention to food, eating habits and the
-                    relationship between our daily choices, well-being
-                    and the world around us.
+                    Eating is an everyday activity, but we do not
+                    always pay attention to what we eat, how much
+                    we consume or the habits surrounding our meals.
                 </p>
-                <a href="/mindful-eating.html">Discover mindful eating →</a>
+
+                <p>
+                    Explore food awareness, eating habits,
+                    food choices and practical ways to reduce
+                    unnecessary food waste.
+                </p>
+
+                <a href="/mindful-eating.html">
+                    Discover Mindful Eating →
+                </a>
+
             </article>
 
+
             <article class="content-card">
-                <span class="card-icon" aria-hidden="true">🌱</span>
+
+                <span class="card-icon" aria-hidden="true">💚</span>
+
                 <h3>Mindful &amp; Ethical Living</h3>
+
                 <p>
-                    Explore thoughtful everyday choices, reducing waste,
-                    caring for nature and using resources responsibly.
+                    Everyday decisions can affect other people,
+                    communities and the environment.
+                    Explore responsible consumption, reducing
+                    waste and making more considerate choices.
                 </p>
-                <a href="/mindful-ethical-living.html">Explore mindful &amp; ethical living →</a>
+
+                <p>
+                    Consider how small decisions can contribute
+                    to more thoughtful everyday habits.
+                </p>
+
+                <a href="/mindful-ethical-living.html">
+                    Explore Ethical Living →
+                </a>
+
+            </article>
+
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">🌳</span>
+
+                <h3>Nature Connection</h3>
+
+                <p>
+                    Nature can be found in forests, parks,
+                    gardens and even the trees and plants
+                    along our streets.
+                </p>
+
+                <p>
+                    Learn to observe plants, notice seasonal
+                    changes and appreciate the living systems
+                    that support our environment.
+                </p>
+
+                <a href="/nature-connection.html">
+                    Explore Nature Connection →
+                </a>
+
+            </article>
+
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">🍲</span>
+
+                <h3>Mindful Food &amp; Food Videos</h3>
+
+                <p>
+                    Explore food-related topics, ingredients
+                    and everyday food experiences.
+                    Discover how food choices connect with
+                    culture, habits and daily life.
+                </p>
+
+                <a href="/mindful-food.html">
+                    Explore Food Topics →
+                </a>
+
+            </article>
+
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">📝</span>
+
+                <h3>Journal</h3>
+
+                <p>
+                    Read longer reflections, personal
+                    observations and stories about mindfulness,
+                    nature, ethical choices and everyday
+                    experiences.
+                </p>
+
+                <a href="/blog.html">
+                    Read the Journal →
+                </a>
+
             </article>
 
         </div>
+
     </section>
 
-    <section class="reflection" id="dailyReflection">
-        <h2>A Moment of Reflection</h2>
 
-        <blockquote id="reflectionText">
-            Take a moment to notice what is happening around you.
-            Sometimes, a small pause can help us see familiar things
-            in a new way.
-        </blockquote>
+    <!-- PRACTICAL EVERYDAY LEARNING -->
 
-        <p class="small-note">
-            A simple reminder to pause, observe and appreciate the present.
-        </p>
-    </section>
-  
-<section id="journal">
-    <h2>🌳 Nature Connection</h2>
+    <section id="practicalLearning">
 
-    <p class="section-intro">
-        Notice the living world around us, learn about environmental
-        changes, and discover stories and observations from everyday life.
-    </p>
-
-    <div class="card-grid">
-
-        <article class="content-card">
-            <span class="card-icon" aria-hidden="true">🌳</span>
-
-            <h3>Nature Connection</h3>
-
-            <p>
-                Slow down and observe trees, plants, wildlife and the
-                natural details that we often overlook in our daily lives.
-            </p>
-
-            <a href="https://www.yangocean.com/nature-connection.html">
-                Connect with Nature →
-            </a>
-        </article>
-
-        <article class="content-card">
-            <span class="card-icon" aria-hidden="true">🌍</span>
-
-            <h3>Environment and Environmental Change</h3>
-
-            <p>
-                Learn about changes affecting the climate, oceans,
-                plants and biodiversity, and reflect on the importance
-                of our everyday choices.
-            </p>
-
-            <a href="https://www.yangocean.com/mindful-ethical-living.html">
-                Explore Mindful &amp; Ethical Living →
-            </a>
-        </article>
-
-        <article class="content-card">
-            <span class="card-icon" aria-hidden="true">📝</span>
-
-            <h3>Journal</h3>
-
-           <p>
-                Read longer reflections, personal observations and stories about
-                mindfulness, ethical choices, nature connection and the experiences
-                that shape our understanding of everyday life.
-            </p>
-            
-            <a href="https://www.yangocean.com/blog.html">
-                Read the Journal →
-            </a>
-        </article>
-
-    </div>
-</section>
-
-
-    
-
-    <section id="environmentalReading">
-        <h2>Environmental Reading</h2>
+        <h2>Turning Everyday Awareness into Practice</h2>
 
         <p>
-            For wider perspectives on environmental protection, biodiversity,
-            climate change, nature conservation and global sustainability,
-            explore news, insights and stories published by the
-            United Nations Environment Programme.
+            Learning becomes more meaningful when we can connect
+            an idea with something we actually do. The following
+            examples show how ordinary activities can become
+            opportunities to observe, understand and make
+            thoughtful decisions.
+        </p>
+
+        <h3>1. Notice our food habits</h3>
+
+        <p>
+            Before preparing or buying food, consider what is
+            already available at home. Checking the refrigerator
+            and planning meals can help prevent unnecessary
+            purchases and reduce food that might otherwise
+            be discarded.
+        </p>
+
+        <h3>2. Think before making a purchase</h3>
+
+        <p>
+            Before buying something, consider whether it is
+            needed, how often it will be used and whether
+            something already owned can serve the same purpose.
+            This simple pause can help us become more aware
+            of our consumption habits.
+        </p>
+
+        <h3>3. Observe our surroundings</h3>
+
+        <p>
+            During a walk, take a moment to notice the trees,
+            plants, birds and other living things nearby.
+            Look closely at details that are usually overlooked.
+            Observation can help us develop a greater appreciation
+            of the natural world.
+        </p>
+
+        <h3>4. Pay attention to our interactions</h3>
+
+        <p>
+            When speaking with another person, notice whether
+            we are listening carefully or simply preparing
+            our response. Giving someone our attention can
+            make everyday communication more considerate.
+        </p>
+
+        <p>
+            These examples are not complicated tasks. They are
+            opportunities to bring more awareness into activities
+            that we already do.
+        </p>
+
+    </section>
+
+
+    <!-- NATURE AND ENVIRONMENT -->
+
+    <section id="natureLearning">
+
+        <h2>🌳 Understanding Our Connection with Nature</h2>
+
+        <p>
+            Our lives depend on natural systems. Plants contribute
+            to ecosystems, trees provide habitats and shade,
+            and healthy soil supports the growth of food and
+            vegetation.
+        </p>
+
+        <p>
+            Nature connection does not always require travelling
+            to a remote location. We can begin by observing
+            a tree near our home, growing plants in a garden
+            or noticing the birds and insects in a nearby park.
+        </p>
+
+        <div class="card-grid">
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">🌱</span>
+
+                <h3>Plants and Everyday Nature</h3>
+
+                <p>
+                    Observe how plants grow, respond to sunlight
+                    and change over time. Notice the differences
+                    between leaves, flowers and growing conditions.
+                </p>
+
+                <a href="/nature-connection.html">
+                    Learn About Nature →
+                </a>
+
+            </article>
+
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">♻️</span>
+
+                <h3>Resources and Waste</h3>
+
+                <p>
+                    Consider how we use water, electricity,
+                    food and everyday materials. Explore ways
+                    to avoid unnecessary waste and use resources
+                    more thoughtfully.
+                </p>
+
+                <a href="/mindful-ethical-living.html">
+                    Explore Responsible Living →
+                </a>
+
+            </article>
+
+
+            <article class="content-card">
+
+                <span class="card-icon" aria-hidden="true">🌍</span>
+
+                <h3>Environmental Awareness</h3>
+
+                <p>
+                    Learn about environmental topics such as
+                    biodiversity, climate change, pollution
+                    and nature conservation.
+                </p>
+
+                <a href="/eco.html">
+                    Explore Environmental Reading →
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ENVIRONMENTAL READING -->
+
+    <section id="environmentalReading">
+
+        <h2>Environmental Reading and Wider Perspectives</h2>
+
+        <p>
+            Understanding environmental issues involves looking
+            beyond our immediate surroundings. Topics such as
+            biodiversity, climate change, pollution and conservation
+            are connected to natural systems and human activities.
+        </p>
+
+        <p>
+            Yangocean encourages readers to explore these subjects
+            through learning materials and reputable external
+            information sources.
         </p>
 
         <a class="resource-link"
            href="https://www.unep.org/news-and-stories"
            target="_blank"
            rel="noopener noreferrer">
-            Read UNEP News and Stories →
+            Read News and Stories from the United Nations
+            Environment Programme →
         </a>
 
         <p class="small-note">
-            This link opens an external website. Its articles and content
-            are published by the United Nations Environment Programme.
-        </p>
-    </section>
-
-    <section id="simpleThought">
-        <h2>A Small Thought</h2>
-
-        <p>
-            We do not need to change everything at once. We can begin
-            by noticing one thing, learning something new or making
-            one considerate choice today.
+            This link opens an external website. The articles and
+            information are published by the United Nations
+            Environment Programme.
         </p>
 
-        <p>
-            A more mindful life can grow through ordinary moments:
-            listening carefully, appreciating a tree, wasting less food
-            or treating another person with kindness.
-        </p>
     </section>
 
 
+    <!-- JOURNAL -->
+
+    <section id="journal">
+
+        <h2>📝 Reflections and Journal</h2>
+
+        <p>
+            The Yangocean Journal provides space for longer
+            reflections, observations and learning about
+            everyday experiences.
+        </p>
+
+        <p>
+            Subjects may include mindfulness, food, nature,
+            ethical choices and the relationship between
+            our daily habits and the wider world.
+        </p>
+
+        <div class="journal-list">
+
+            <article class="journal-item">
+
+                <h3>Mindfulness in Everyday Life</h3>
+
+                <p>
+                    Explore reflections and practical ideas
+                    about bringing greater awareness into
+                    ordinary activities and experiences.
+                </p>
+
+            </article>
+
+
+            <article class="journal-item">
+
+                <h3>Food, Habits and Everyday Choices</h3>
+
+                <p>
+                    Consider how food preparation, eating
+                    habits and consumption decisions influence
+                    our daily routines.
+                </p>
+
+            </article>
+
+
+            <article class="journal-item">
+
+                <h3>Observing and Appreciating Nature</h3>
+
+                <p>
+                    Discover reflections about plants,
+                    the natural environment and the value
+                    of paying attention to our surroundings.
+                </p>
+
+            </article>
+
+
+            <article class="journal-item">
+
+                <h3>Ethical Choices and Responsibility</h3>
+
+                <p>
+                    Think about the relationship between
+                    individual decisions, other people,
+                    communities and the environment.
+                </p>
+
+            </article>
+
+        </div>
+
+        <a class="resource-link" href="/blog.html">
+            Browse the Yangocean Journal →
+        </a>
+
+        <p class="small-note">
+            Visit the Journal for the actual articles and
+            reflections published on Yangocean.
+        </p>
+
+    </section>
+
+
+    <!-- DAILY REFLECTION -->
+
+    <section class="reflection" id="dailyReflection">
+
+        <h2>A Moment of Reflection</h2>
+
+        <blockquote id="reflectionText">
+            Take a moment to notice what is happening around you.
+            Sometimes, a small pause can help us see familiar
+            things in a new way.
+        </blockquote>
+
+        <p>
+            A daily reminder to pause, observe and reflect
+            on the choices we make.
+        </p>
+
+        <p class="small-note">
+            Take a moment to consider how today's experiences
+            can become opportunities for learning.
+        </p>
+
+    </section>
+
+
+    <!-- RELATED APPS -->
+
+    <section id="relatedApps">
+
+        <h2>📱 Yangocean Mind &amp; Body 365</h2>
+
+        <p>
+            Alongside educational articles and reflections,
+            Yangocean also features mobile applications related
+            to physical activity, healthy habits and mindfulness.
+        </p>
+
+        <p>
+            These applications offer additional ways to explore
+            personal well-being through everyday activities.
+            Their features and availability can be viewed
+            on the Apps page.
+        </p>
+
+        <a class="hero-link" href="/apps.html">
+            Explore Yangocean Apps →
+        </a>
+
+    </section>
+
+
+    <!-- CLOSING -->
+
+    <section id="closingThought">
+
+        <h2>Learning Begins with Paying Attention</h2>
+
+        <p>
+            We do not need to change everything at once.
+            We can begin by noticing a habit, asking a question,
+            learning something new or making one more considerate
+            choice.
+        </p>
+
+        <p>
+            Whether it is paying attention to a meal, listening
+            carefully to another person, observing a tree or
+            using resources responsibly, everyday experiences
+            offer opportunities to learn.
+        </p>
+
+        <p>
+            Yangocean welcomes you to continue exploring,
+            reflecting and discovering new perspectives
+            on mindful living and our connection with nature.
+        </p>
+
+    </section>
 
 </main>
 
 
 <footer>
+
     <p>
         <a href="/">Home</a> ·
-         <a href="/about.html">About Yangocean</a> ·
+        <a href="/about.html">About Yangocean</a> ·
         <a href="/blog.html">Journal</a> ·
         <a href="/apps.html">Related Apps</a>
     </p>
@@ -788,26 +1123,29 @@ footer a {
         © <span id="currentYear"></span> Yangocean.
         Thoughtful living, everyday learning and connection with nature.
     </p>
+
 </footer>
+
 
 <script>
 
 /* Daily Reflection */
 
 const reflections = [
-    "Take a moment to notice what is happening around you.",
-    "A small, thoughtful choice can be the beginning of a positive change.",
-    "Nature does not always have to be far away. Look carefully at what surrounds you.",
-    "Before reacting, pause and give yourself a moment to understand.",
-    "Appreciate the ordinary things that often go unnoticed.",
-    "Use what you need, care for what you have and waste a little less.",
-    "A quiet moment can help us see familiar things from a different perspective.",
-    "Kindness can begin with the way we speak and listen.",
-    "Growing something takes patience, attention and time.",
-    "We can learn from everyday experiences without needing to be perfect."
+    "What is one thing you noticed today that you would normally overlook?",
+    "Before buying something, consider whether you really need it.",
+    "Take a moment to appreciate the plants and living things around you.",
+    "When eating, pay attention to the food, its taste and the experience.",
+    "How can you use water and electricity more thoughtfully today?",
+    "Listen carefully when someone is speaking. Give them your attention.",
+    "What is one small way you can reduce unnecessary waste?",
+    "Notice how your thoughts influence the way you respond to situations.",
+    "Take a moment to observe nature without rushing to the next activity.",
+    "What did an ordinary experience teach you today?"
 ];
 
-const reflectionIndex = Math.floor(Date.now() / 86400000) % reflections.length;
+const reflectionIndex =
+    Math.floor(Date.now() / 86400000) % reflections.length;
 
 document.getElementById("reflectionText").textContent =
     reflections[reflectionIndex];
@@ -833,10 +1171,12 @@ let readingSession = 0;
 
 function updatePauseResumeButton() {
 
-    const button = document.getElementById("pauseResumeButton");
+    const button =
+        document.getElementById("pauseResumeButton");
 
     if (button) {
-        button.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+        button.textContent =
+            isPaused ? "▶ Resume" : "⏸ Pause";
     }
 }
 
@@ -958,7 +1298,7 @@ function speakNextChunk(activeSession) {
 }
 
 
-/* Pause: do not cancel the current speech */
+/* Pause */
 
 function pauseReading() {
 
@@ -972,7 +1312,7 @@ function pauseReading() {
 }
 
 
-/* Resume: continue the existing speech */
+/* Resume */
 
 function resumeReading() {
 
@@ -1041,11 +1381,14 @@ document.querySelectorAll(".dropdown").forEach(function (dropdown) {
 /* Stop speech when leaving the page */
 
 window.addEventListener("beforeunload", function () {
-    synth.cancel();
+
+    if ("speechSynthesis" in window) {
+        synth.cancel();
+    }
+
 });
 
 </script>
 
 </body>
 </html>
-
