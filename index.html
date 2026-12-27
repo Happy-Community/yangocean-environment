@@ -1418,7 +1418,22 @@ window.addEventListener("beforeunload", function () {
     }
 
 });
+/* Seasonal Greeting Display: New Year 2027 */
 
+(function () {
+
+    const today = new Date();
+
+    const startDate = new Date(2026, 11, 26);
+    const endDate = new Date(2027, 0, 7, 23, 59, 59);
+
+    const greeting = document.getElementById("seasonalGreeting");
+
+    if (greeting && today >= startDate && today <= endDate) {
+        greeting.hidden = false;
+    }
+
+})();
 </script>
 
 </body>
