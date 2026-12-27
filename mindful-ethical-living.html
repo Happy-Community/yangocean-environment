@@ -2157,6 +2157,7 @@ button:focus-visible {
 
 </div>
 
+
 <script>
 document.getElementById("currentYear").textContent =
     new Date().getFullYear();
@@ -2183,6 +2184,8 @@ document.getElementById("currentYear").textContent =
 
     let chunks = [];
     let currentIndex = 0;
+    let currentCharIndex = 0;
+
     let isReading = false;
     let isPaused = false;
     let session = 0;
@@ -2199,14 +2202,16 @@ document.getElementById("currentYear").textContent =
     function reset(message) {
         isReading = false;
         isPaused = false;
+
         chunks = [];
         currentIndex = 0;
+        currentCharIndex = 0;
 
         readButton.disabled = false;
         pauseButton.disabled = true;
         stopButton.disabled = true;
-        pauseButton.textContent = "⏸ Pause";
 
+        pauseButton.textContent = "⏸ Pause";
         status.textContent = message;
     }
 
@@ -2289,8 +2294,18 @@ document.getElementById("currentYear").textContent =
             return;
         }
 
+        const fullText = chunks[currentIndex];
+        const remainingText = fullText.slice(currentCharIndex);
+
+        if (!remainingText.trim()) {
+            currentIndex++;
+            currentCharIndex = 0;
+            speakNext(activeSession);
+            return;
+        }
+
         const utterance =
-            new SpeechSynthesisUtterance(chunks[currentIndex]);
+            new SpeechSynthesisUtterance(remainingText);
 
         utterance.lang = "en-US";
         utterance.rate = 0.95;
@@ -2312,6 +2327,25 @@ document.getElementById("currentYear").textContent =
                 " of " + chunks.length + ").";
         };
 
+        // Remember the latest spoken character position.
+        utterance.onboundary = function (event) {
+            if (
+                activeSession !== session ||
+                !isReading ||
+                isPaused
+            ) {
+                return;
+            }
+
+            if (typeof event.charIndex === "number") {
+                currentCharIndex =
+                    Math.min(
+                        fullText.length,
+                        currentCharIndex + event.charIndex
+                    );
+            }
+        };
+
         utterance.onend = function () {
             if (
                 activeSession !== session ||
@@ -2322,6 +2356,8 @@ document.getElementById("currentYear").textContent =
             }
 
             currentIndex++;
+            currentCharIndex = 0;
+
             speakNext(activeSession);
         };
 
@@ -2361,6 +2397,7 @@ document.getElementById("currentYear").textContent =
 
         chunks = prepareChunks();
         currentIndex = 0;
+        currentCharIndex = 0;
 
         if (!chunks.length) {
             reset("There is no page text available to read.");
@@ -2374,7 +2411,6 @@ document.getElementById("currentYear").textContent =
 
         status.textContent = "Starting Read Aloud…";
 
-        // Start directly from the user's action for mobile compatibility.
         speakNext(session);
     });
 
@@ -2386,8 +2422,9 @@ document.getElementById("currentYear").textContent =
         if (!isPaused) {
             isPaused = true;
 
-            // Cancel the current utterance but retain its index.
-            // Resume will replay the current text chunk.
+            // Invalidate callbacks from the cancelled utterance.
+            session++;
+
             synth.cancel();
 
             pauseButton.textContent = "▶ Resume";
@@ -2396,11 +2433,12 @@ document.getElementById("currentYear").textContent =
         } else {
             isPaused = false;
 
+            // Use a new session for the resumed utterance.
+            session++;
+
             pauseButton.textContent = "⏸ Pause";
             status.textContent = "Resuming reading…";
 
-            // Restart the current chunk instead of relying on the
-            // browser's speechSynthesis.resume() implementation.
             speakNext(session);
         }
     });
@@ -2427,6 +2465,5 @@ document.getElementById("currentYear").textContent =
     });
 })();
 </script>
-
 </body>
 </html>
