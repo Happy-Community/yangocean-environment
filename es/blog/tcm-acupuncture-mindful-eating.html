@@ -396,7 +396,7 @@ crossorigin="anonymous"></script>
 
 <div class="tts-controls" aria-label="Controles de lectura en voz alta">
     <button type="button" onclick="startReading()">🔊 Leer en voz alta</button>
-    <button type="button" onclick="pauseReading()">⏸ Pausar</button>
+    <button type="button" id="pauseResumeButton" onclick="togglePauseResume()">⏸ Pausar</button>
     <button type="button" onclick="stopReading()">⏹ Detener</button>
 </div>
 
@@ -939,6 +939,7 @@ crossorigin="anonymous"></script>
     <p>&copy; <span id="year"></span> Yangocean</p>
 </footer>
 
+
 <script>
 "use strict";
 
@@ -951,15 +952,25 @@ let speechChunks = [];
 let currentChunk = 0;
 let currentUtterance = null;
 let isReading = false;
+let isPaused = false;
 let speechRunId = 0;
+let chunkTimer = null;
 
 const speechStatus = document.getElementById("ttsStatus");
+const pauseResumeButton =
+    document.getElementById("pauseResumeButton");
 
-/* Display reading status */
 function updateSpeechStatus(message) {
     if (speechStatus) {
         speechStatus.textContent = message;
     }
+}
+
+function updatePauseButton() {
+    if (!pauseResumeButton) return;
+
+    pauseResumeButton.textContent =
+        isPaused ? "▶ Reanudar" : "⏸ Pausar";
 }
 
 /* Split long text into manageable chunks */
@@ -989,19 +1000,17 @@ function createSpeechChunks(text) {
                 remaining.slice(splitPosition).trim();
         }
 
-        if (remaining) {
-            chunks.push(remaining);
-        }
+        if (remaining) chunks.push(remaining);
     });
 
     return chunks;
 }
 
-/* Start or restart reading from the beginning */
+/* Start or restart reading */
 function startReading() {
     if (!("speechSynthesis" in window)) {
         updateSpeechStatus(
-            "Lo sentimos, este navegador no admite la lectura en voz alta."
+            "Este navegador no admite la lectura en voz alta."
         );
         return;
     }
@@ -1016,53 +1025,44 @@ function startReading() {
         return;
     }
 
-    /* Invalidate any previous speech sequence */
     speechRunId++;
     const thisRun = speechRunId;
 
+    clearTimeout(chunkTimer);
+
     isReading = false;
+    isPaused = false;
     speechChunks = [];
     currentChunk = 0;
     currentUtterance = null;
 
     window.speechSynthesis.cancel();
+    updatePauseButton();
 
     const textToRead = article.innerText
         .replace(/\s+/g, " ")
         .trim();
 
     if (!textToRead) {
-        updateSpeechStatus(
-            "No hay texto disponible para leer."
-        );
+        updateSpeechStatus("No hay texto disponible para leer.");
         return;
     }
 
     speechChunks = createSpeechChunks(textToRead);
 
-    if (speechChunks.length === 0) {
-        updateSpeechStatus(
-            "No hay texto disponible para leer."
-        );
+    if (!speechChunks.length) {
+        updateSpeechStatus("No hay texto disponible para leer.");
         return;
     }
 
     isReading = true;
 
-    updateSpeechStatus(
-        "Preparando la lectura en español..."
-    );
+    updateSpeechStatus("Preparando la lectura en español...");
 
-    /*
-       A short delay allows the browser to clear
-       the previous speech queue before starting again.
-    */
-    setTimeout(function() {
-        if (thisRun !== speechRunId || !isReading) {
-            return;
+    chunkTimer = setTimeout(function() {
+        if (thisRun === speechRunId && isReading && !isPaused) {
+            speakNextChunk(thisRun);
         }
-
-        speakNextChunk(thisRun);
     }, 300);
 }
 
@@ -1070,6 +1070,7 @@ function startReading() {
 function speakNextChunk(thisRun) {
     if (
         !isReading ||
+        isPaused ||
         thisRun !== speechRunId
     ) {
         return;
@@ -1077,25 +1078,16 @@ function speakNextChunk(thisRun) {
 
     if (currentChunk >= speechChunks.length) {
         isReading = false;
+        isPaused = false;
         currentUtterance = null;
 
-        updateSpeechStatus(
-            "La lectura ha finalizado."
-        );
-
-        return;
-    }
-
-    const text = speechChunks[currentChunk];
-
-    if (!text) {
-        currentChunk++;
-        speakNextChunk(thisRun);
+        updatePauseButton();
+        updateSpeechStatus("La lectura ha finalizado.");
         return;
     }
 
     const utterance =
-        new SpeechSynthesisUtterance(text);
+        new SpeechSynthesisUtterance(speechChunks[currentChunk]);
 
     utterance.lang = "es-ES";
     utterance.rate = 0.9;
@@ -1104,45 +1096,29 @@ function speakNextChunk(thisRun) {
     currentUtterance = utterance;
 
     utterance.onstart = function() {
-        if (thisRun !== speechRunId) {
-            return;
-        }
+        if (thisRun !== speechRunId) return;
 
-        updateSpeechStatus(
-            "Leyendo el artículo en español..."
-        );
+        updateSpeechStatus("Leyendo el artículo en español...");
     };
 
     utterance.onend = function() {
         if (
             thisRun !== speechRunId ||
-            !isReading
+            !isReading ||
+            isPaused
         ) {
             return;
         }
 
         currentChunk++;
 
-        /*
-           A brief gap between segments helps
-           the browser process longer articles.
-        */
-        setTimeout(function() {
-            if (
-                thisRun !== speechRunId ||
-                !isReading
-            ) {
-                return;
-            }
-
+        chunkTimer = setTimeout(function() {
             speakNextChunk(thisRun);
         }, 100);
     };
 
     utterance.onerror = function(event) {
-        if (thisRun !== speechRunId) {
-            return;
-        }
+        if (thisRun !== speechRunId) return;
 
         if (
             event.error === "canceled" ||
@@ -1152,77 +1128,98 @@ function speakNextChunk(thisRun) {
         }
 
         isReading = false;
+        isPaused = false;
         currentUtterance = null;
 
+        updatePauseButton();
+
         updateSpeechStatus(
-            "Se ha producido un problema con la lectura. Pulsa Leer en voz alta para intentarlo de nuevo."
+            "Se ha producido un problema con la lectura."
         );
 
-        console.error(
-            "Error de lectura en voz alta:",
-            event.error
-        );
+        console.error("Error de lectura:", event.error);
     };
 
     window.speechSynthesis.speak(utterance);
 }
 
-/* Pause the current reading */
-function pauseReading() {
-    if (!("speechSynthesis" in window)) {
+/* Toggle between pause and resume */
+function togglePauseResume() {
+    if (!("speechSynthesis" in window)) return;
+
+    if (!isReading) {
+        updateSpeechStatus("No hay ninguna lectura activa.");
         return;
     }
 
-    if (
-        isReading &&
-        window.speechSynthesis.speaking
-    ) {
+    if (!isPaused) {
+        isPaused = true;
+
+        clearTimeout(chunkTimer);
+
         window.speechSynthesis.pause();
 
-        updateSpeechStatus(
-            "Lectura pausada. Pulsa «Leer en voz alta» para comenzar de nuevo desde el principio."
-        );
-    } else if (
-        isReading &&
-        !window.speechSynthesis.speaking
-    ) {
-        updateSpeechStatus(
-            "La lectura está en espera. Pulsa «Leer en voz alta» para reiniciar."
-        );
+        updatePauseButton();
+        updateSpeechStatus("Lectura pausada.");
+
     } else {
-        updateSpeechStatus(
-            "No hay ninguna lectura en curso."
-        );
+        isPaused = false;
+
+        if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+
+            updatePauseButton();
+            updateSpeechStatus("Reanudando la lectura...");
+
+        } else {
+            /*
+             * If the browser has lost the paused utterance,
+             * continue from the current text segment.
+             */
+            speechRunId++;
+            const thisRun = speechRunId;
+
+            window.speechSynthesis.cancel();
+            currentUtterance = null;
+
+            updatePauseButton();
+            updateSpeechStatus("Reanudando la lectura...");
+
+            chunkTimer = setTimeout(function() {
+                if (thisRun === speechRunId && isReading && !isPaused) {
+                    speakNextChunk(thisRun);
+                }
+            }, 300);
+        }
     }
 }
 
 /* Stop reading completely */
 function stopReading() {
+    speechRunId++;
+
+    clearTimeout(chunkTimer);
+
+    isReading = false;
+    isPaused = false;
+    speechChunks = [];
+    currentChunk = 0;
+    currentUtterance = null;
+
     if ("speechSynthesis" in window) {
-        /*
-           Invalidate pending callbacks so that
-           no remaining segment can start speaking.
-        */
-        speechRunId++;
-
-        isReading = false;
-        speechChunks = [];
-        currentChunk = 0;
-        currentUtterance = null;
-
         window.speechSynthesis.cancel();
-
-        updateSpeechStatus(
-            "Lectura detenida."
-        );
     }
+
+    updatePauseButton();
+    updateSpeechStatus("Lectura detenida.");
 }
 
-/* Stop speech when leaving the page */
+/* Clean up when leaving the page */
 window.addEventListener("beforeunload", function() {
+    speechRunId++;
+    clearTimeout(chunkTimer);
+
     if ("speechSynthesis" in window) {
-        speechRunId++;
-        isReading = false;
         window.speechSynthesis.cancel();
     }
 });
