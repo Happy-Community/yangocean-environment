@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,7 +12,6 @@ content="Conoce cuatro puntos de acupresión de la medicina tradicional china, s
 <meta name="robots" content="index, follow">
 <meta name="author" content="Yangocean">
 
-<!-- Canonical: use the extensionless URL currently indexed in Google Search Console -->
 <link rel="canonical" href="https://www.yangocean.com/es/blog/tcm-acupuncture-mindful-eating">
 
 <meta property="og:title" content="Acupresión de la MTC: cuatro puntos y alimentación consciente | Yangocean">
@@ -305,6 +303,7 @@ h3 {
     text-align: center;
     font-size: 13px;
     min-height: 20px;
+    margin: 8px 0 18px;
 }
 
 .disclaimer {
@@ -398,10 +397,12 @@ crossorigin="anonymous"></script>
 <div class="tts-controls" aria-label="Controles de lectura en voz alta">
     <button type="button" onclick="startReading()">🔊 Leer en voz alta</button>
     <button type="button" onclick="pauseReading()">⏸ Pausar</button>
-    <button type="button" onclick="resumeReading()">▶ Reanudar</button>
     <button type="button" onclick="stopReading()">⏹ Detener</button>
 </div>
-<p class="tts-status" id="ttsStatus" aria-live="polite"></p>
+
+<p class="tts-status" id="ttsStatus" role="status" aria-live="polite">
+    Pulsa «Leer en voz alta» para escuchar el artículo.
+</p>
 
 <article id="article-content">
 
@@ -436,7 +437,6 @@ crossorigin="anonymous"></script>
     </p>
 </section>
 
-<!-- Ilustración SVG decorativa e independiente -->
 <svg class="hero-illustration" viewBox="0 0 1000 300"
      role="img" aria-labelledby="heroTitle heroDesc">
     <title id="heroTitle">Alimentación consciente y bienestar</title>
@@ -704,14 +704,9 @@ crossorigin="anonymous"></script>
                          Q206 23 189 15 L165 30 Q140 40 115 30Z"
                       fill="#f3c6a8" stroke="#cc997d" stroke-width="2"/>
                 <path d="M140 39 V158" stroke="#e2a88a" stroke-width="2"/>
-
                 <circle cx="140" cy="105" r="6" fill="#c94435"/>
-
-                <path d="M146 105 H213"
-                      stroke="#c94435" stroke-width="2" fill="none"/>
-
+                <path d="M146 105 H213" stroke="#c94435" stroke-width="2" fill="none"/>
                 <text x="215" y="101" font-size="14" fill="#145342">REN12</text>
-
                 <text x="15" y="185" font-size="11" fill="#24483e">Torso — esquema no a escala</text>
             </svg>
 
@@ -944,118 +939,294 @@ crossorigin="anonymous"></script>
     <p>&copy; <span id="year"></span> Yangocean</p>
 </footer>
 
-
 <script>
+"use strict";
+
+/* Update copyright year */
 document.getElementById("year").textContent =
     new Date().getFullYear();
 
+/* Text-to-speech controls */
 let speechChunks = [];
 let currentChunk = 0;
 let currentUtterance = null;
 let isReading = false;
+let speechRunId = 0;
 
+const speechStatus = document.getElementById("ttsStatus");
+
+/* Display reading status */
+function updateSpeechStatus(message) {
+    if (speechStatus) {
+        speechStatus.textContent = message;
+    }
+}
+
+/* Split long text into manageable chunks */
+function createSpeechChunks(text) {
+    const sentences =
+        text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+
+    const chunks = [];
+    const maxLength = 220;
+
+    sentences.forEach(function(sentence) {
+        let remaining = sentence.trim();
+
+        while (remaining.length > maxLength) {
+            let splitPosition =
+                remaining.lastIndexOf(" ", maxLength);
+
+            if (splitPosition < 1) {
+                splitPosition = maxLength;
+            }
+
+            chunks.push(
+                remaining.slice(0, splitPosition).trim()
+            );
+
+            remaining =
+                remaining.slice(splitPosition).trim();
+        }
+
+        if (remaining) {
+            chunks.push(remaining);
+        }
+    });
+
+    return chunks;
+}
+
+/* Start or restart reading from the beginning */
 function startReading() {
     if (!("speechSynthesis" in window)) {
-        alert("Lo sentimos, este navegador no admite la lectura en voz alta.");
+        updateSpeechStatus(
+            "Lo sentimos, este navegador no admite la lectura en voz alta."
+        );
         return;
     }
 
-    stopReading();
+    const article =
+        document.getElementById("article-content");
 
-    const article = document.getElementById("article-content");
+    if (!article) {
+        updateSpeechStatus(
+            "No se ha encontrado el contenido del artículo."
+        );
+        return;
+    }
 
-    if (!article) return;
+    /* Invalidate any previous speech sequence */
+    speechRunId++;
+    const thisRun = speechRunId;
+
+    isReading = false;
+    speechChunks = [];
+    currentChunk = 0;
+    currentUtterance = null;
+
+    window.speechSynthesis.cancel();
 
     const textToRead = article.innerText
         .replace(/\s+/g, " ")
         .trim();
 
-    if (!textToRead) return;
+    if (!textToRead) {
+        updateSpeechStatus(
+            "No hay texto disponible para leer."
+        );
+        return;
+    }
 
-    // Divide el artículo en fragmentos más pequeños.
-    speechChunks = textToRead.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    speechChunks = createSpeechChunks(textToRead);
 
-    currentChunk = 0;
+    if (speechChunks.length === 0) {
+        updateSpeechStatus(
+            "No hay texto disponible para leer."
+        );
+        return;
+    }
+
     isReading = true;
 
-    // Espera brevemente después de cancelar la lectura anterior.
-    setTimeout(speakNextChunk, 200);
-}
+    updateSpeechStatus(
+        "Preparando la lectura en español..."
+    );
 
-function speakNextChunk() {
-    if (!isReading || currentChunk >= speechChunks.length) {
-        if (currentChunk >= speechChunks.length) {
-            isReading = false;
-            currentUtterance = null;
-        }
-        return;
-    }
-
-    const text = speechChunks[currentChunk].trim();
-
-    if (!text) {
-        currentChunk++;
-        speakNextChunk();
-        return;
-    }
-
-    currentUtterance = new SpeechSynthesisUtterance(text);
-
-    currentUtterance.lang = "es-ES";
-    currentUtterance.rate = 0.9;
-    currentUtterance.pitch = 1;
-
-    currentUtterance.onend = function () {
-        if (!isReading) return;
-
-        currentChunk++;
-        speakNextChunk();
-    };
-
-    currentUtterance.onerror = function (event) {
-        if (event.error === "interrupted" ||
-            event.error === "canceled") {
+    /*
+       A short delay allows the browser to clear
+       the previous speech queue before starting again.
+    */
+    setTimeout(function() {
+        if (thisRun !== speechRunId || !isReading) {
             return;
         }
 
-        console.error("Error de lectura:", event.error);
+        speakNextChunk(thisRun);
+    }, 300);
+}
+
+/* Speak the next text segment */
+function speakNextChunk(thisRun) {
+    if (
+        !isReading ||
+        thisRun !== speechRunId
+    ) {
+        return;
+    }
+
+    if (currentChunk >= speechChunks.length) {
+        isReading = false;
+        currentUtterance = null;
+
+        updateSpeechStatus(
+            "La lectura ha finalizado."
+        );
+
+        return;
+    }
+
+    const text = speechChunks[currentChunk];
+
+    if (!text) {
+        currentChunk++;
+        speakNextChunk(thisRun);
+        return;
+    }
+
+    const utterance =
+        new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "es-ES";
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+
+    currentUtterance = utterance;
+
+    utterance.onstart = function() {
+        if (thisRun !== speechRunId) {
+            return;
+        }
+
+        updateSpeechStatus(
+            "Leyendo el artículo en español..."
+        );
     };
 
-    window.speechSynthesis.speak(currentUtterance);
+    utterance.onend = function() {
+        if (
+            thisRun !== speechRunId ||
+            !isReading
+        ) {
+            return;
+        }
+
+        currentChunk++;
+
+        /*
+           A brief gap between segments helps
+           the browser process longer articles.
+        */
+        setTimeout(function() {
+            if (
+                thisRun !== speechRunId ||
+                !isReading
+            ) {
+                return;
+            }
+
+            speakNextChunk(thisRun);
+        }, 100);
+    };
+
+    utterance.onerror = function(event) {
+        if (thisRun !== speechRunId) {
+            return;
+        }
+
+        if (
+            event.error === "canceled" ||
+            event.error === "interrupted"
+        ) {
+            return;
+        }
+
+        isReading = false;
+        currentUtterance = null;
+
+        updateSpeechStatus(
+            "Se ha producido un problema con la lectura. Pulsa Leer en voz alta para intentarlo de nuevo."
+        );
+
+        console.error(
+            "Error de lectura en voz alta:",
+            event.error
+        );
+    };
+
+    window.speechSynthesis.speak(utterance);
 }
 
+/* Pause the current reading */
 function pauseReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.speaking) {
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+    if (
+        isReading &&
+        window.speechSynthesis.speaking
+    ) {
         window.speechSynthesis.pause();
+
+        updateSpeechStatus(
+            "Lectura pausada. Pulsa «Leer en voz alta» para comenzar de nuevo desde el principio."
+        );
+    } else if (
+        isReading &&
+        !window.speechSynthesis.speaking
+    ) {
+        updateSpeechStatus(
+            "La lectura está en espera. Pulsa «Leer en voz alta» para reiniciar."
+        );
+    } else {
+        updateSpeechStatus(
+            "No hay ninguna lectura en curso."
+        );
     }
 }
 
-function resumeReading() {
-    if ("speechSynthesis" in window &&
-        window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-    }
-}
-
+/* Stop reading completely */
 function stopReading() {
     if ("speechSynthesis" in window) {
+        /*
+           Invalidate pending callbacks so that
+           no remaining segment can start speaking.
+        */
+        speechRunId++;
+
         isReading = false;
         speechChunks = [];
         currentChunk = 0;
         currentUtterance = null;
 
         window.speechSynthesis.cancel();
+
+        updateSpeechStatus(
+            "Lectura detenida."
+        );
     }
 }
 
-window.addEventListener("beforeunload", function () {
+/* Stop speech when leaving the page */
+window.addEventListener("beforeunload", function() {
     if ("speechSynthesis" in window) {
+        speechRunId++;
+        isReading = false;
         window.speechSynthesis.cancel();
     }
 });
 </script>
-
 
 </body>
 </html>
