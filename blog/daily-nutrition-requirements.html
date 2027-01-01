@@ -2351,24 +2351,14 @@ document.getElementById("currentYear").textContent =
 
         if (!isPaused) {
             isPaused = true;
-            synth.cancel();
+            synth.pause();
             updatePauseButton();
             status.textContent = "Reading paused.";
         } else {
             isPaused = false;
+            synth.resume();
             updatePauseButton();
             status.textContent = "Resuming reading...";
-            const session = readingSession;
-
-            setTimeout(function () {
-                if (
-                    session === readingSession &&
-                    isReading &&
-                    !isPaused
-                ) {
-                    speakNextChunk(session);
-                }
-            }, 100);
         }
     });
 
